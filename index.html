@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KodoLab - Aprende a Programar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js (opcional para sonidos) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        kodoBg: '#F8F7F4',
+                        kodoBorder: '#E6E2D8',
+                        kodoPrimary: '#5B4DFF',
+                        kodoPrimaryDark: '#4135C4',
+                        kodoCoral: '#FF6B4A',
+                        kodoCoralDark: '#D64A2B',
+                        kodoAmber: '#F59E0B',
+                        kodoAmberDark: '#D97706',
+                        kodoTeal: '#0D9488',
+                        kodoTealDark: '#0F766E',
+                        kodoPurple: '#7C3AED',
+                        kodoPurpleDark: '#6D28D9',
+                        kodoSuccess: '#10B981',
+                        kodoSuccessDark: '#059669',
+                        kodoError: '#EF4444',
+                        kodoErrorDark: '#DC2626',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F8F7F4;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .dark body {
+            background-color: #0F172A;
+        }
+        .btn-3d {
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 transparent !important;
+        }
+        .btn-3d-sm:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 0px 0 transparent !important;
+        }
+        .shadow-primary { box-shadow: 0 4px 0 #4135C4; }
+        .shadow-coral { box-shadow: 0 4px 0 #D64A2B; }
+        .shadow-amber { box-shadow: 0 4px 0 #D97706; }
+        .shadow-teal { box-shadow: 0 4px 0 #0F766E; }
+        .shadow-purple { box-shadow: 0 4px 0 #6D28D9; }
+        .shadow-success { box-shadow: 0 4px 0 #059669; }
+        .shadow-error { box-shadow: 0 4px 0 #DC2626; }
+        .shadow-warm { box-shadow: 0 4px 0 #D9D4C7; }
+        .dark .shadow-warm { box-shadow: 0 4px 0 #334155; }
+        .shadow-node-locked { box-shadow: 0 6px 0 #D9D4C7; }
+        .dark .shadow-node-locked { box-shadow: 0 6px 0 #334155; }
+        .shadow-node-active { box-shadow: 0 7px 0 #4135C4; }
+        .shadow-node-done { box-shadow: 0 6px 0 #D97706; }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(1); opacity: 0.7; }
+            70% { transform: scale(1.28); opacity: 0; }
+            100% { transform: scale(1.28); opacity: 0; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes float-bounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float-bounce 2s ease-in-out infinite;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        @keyframes slide-up {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #D9D4C7; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    </style>
+</head>
+<body class="bg-kodoBg text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col selection:bg-kodoPrimary/20">
+
+    <!-- Canvas global para confeti -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header id="top-bar" class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b-2 border-kodoBorder dark:border-slate-800 px-3 sm:px-6 py-2.5">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+            <!-- Logo geométrico KodoLab + Selector de Lenguaje -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('path')">
+                    <div class="w-9 h-9 rounded-xl bg-kodoPrimary shadow-primary flex items-center justify-center text-white select-none">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="5 7 10 12 5 17"></polyline>
+                            <line x1="12" y1="17" x2="19" y2="17"></line>
+                        </svg>
+                    </div>
+                    <span class="font-extrabold text-xl tracking-tight text-slate-900 dark:text-white hidden md:inline">Kodo<span class="text-kodoPrimary">Lab</span></span>
+                </div>
+                <!-- Botón selector de curso/lenguaje -->
+                <button id="btn-lang-selector" onclick="openLangModal()" class="btn-3d btn-3d-sm flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-kodoBorder dark:border-slate-700 bg-white dark:bg-slate-800 shadow-warm font-extrabold text-xs sm:text-sm hover:bg-kodoBg dark:hover:bg-slate-700/70 transition" title="Cambiar lenguaje">
+                    <span id="header-lang-icon" class="text-base">🐍</span>
+                    <span id="header-lang-name" class="hidden sm:inline">Python</span>
+                    <span class="text-slate-400 text-[10px]">▼</span>
+                </button>
+            </div>
+
+            <!-- Estadísticas Gamificadas -->
+            <div class="flex items-center gap-1.5 sm:gap-3 font-extrabold text-xs sm:text-base">
+                <div class="flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-orange-50 dark:hover:bg-slate-800 transition" title="Racha de días">
+                    <span>🔥</span>
+                    <span id="stat-streak" class="text-kodoCoral">1</span>
+                </div>
+                <div class="flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-amber-50 dark:hover:bg-slate-800 transition" title="XP Total">
+                    <span>⚡</span>
+                    <span id="stat-xp" class="text-kodoAmberDark dark:text-kodoAmber">0</span>
+                </div>
+                <button onclick="openHeartsModal()" class="flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Vidas (clic para recargar)">
+                    <span>❤️</span>
+                    <span id="stat-hearts" class="text-kodoError">5</span>
+                </button>
+                <button id="btn-sound" onclick="toggleSound()" class="p-1.5 rounded-xl text-slate-500 hover:bg-kodoBg dark:hover:bg-slate-800 transition" title="Sonido">🔊</button>
+                <button id="btn-theme" onclick="toggleTheme()" class="p-1.5 rounded-xl text-slate-500 hover:bg-kodoBg dark:hover:bg-slate-800 transition" title="Tema">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 flex flex-col w-full max-w-4xl mx-auto px-3 sm:px-6 pb-28">
+
+        <!-- VISTA 1: MAPA DE RUTA (PATH) -->
+        <section id="view-path" class="py-6 flex flex-col gap-10">
+            <!-- Renderizado dinámico según el lenguaje activo -->
+        </section>
+
+        <!-- VISTA 2: LABORATORIO ADAPTATIVO (SANDBOX) -->
+        <section id="view-lab" class="hidden py-6 flex flex-col gap-5">
+            <div id="lab-banner" class="bg-gradient-to-r from-kodoPrimary to-kodoPurple rounded-2xl p-5 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 id="lab-title" class="text-2xl font-extrabold flex items-center gap-2">🧪 Laboratorio Python</h2>
+                    <p id="lab-subtitle" class="text-white/90 text-sm sm:text-base font-semibold mt-1">Escribe código libremente o elige una plantilla guiada.</p>
+                </div>
+                <button onclick="openLangModal()" class="self-start sm:self-center px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-xl text-xs font-extrabold uppercase tracking-wider transition">Cambiar lenguaje</button>
+            </div>
+
+            <!-- Plantillas guiadas -->
+            <div class="flex flex-wrap gap-2" id="lab-challenges"></div>
+
+            <!-- Editor + Salida -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-white dark:bg-slate-800 border-2 border-kodoBorder dark:border-slate-700 rounded-2xl overflow-hidden flex flex-col shadow-sm">
+                    <div class="bg-[#F2EFE9] dark:bg-slate-900/70 px-4 py-2.5 border-b-2 border-kodoBorder dark:border-slate-700 flex items-center justify-between">
+                        <span class="font-mono text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-kodoCoral"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-kodoAmber"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-kodoSuccess"></span>
+                            <span id="lab-filename">programa.py</span>
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="clearLabEditor()" class="text-xs font-bold text-slate-500 hover:text-kodoError px-2 py-1 rounded-lg transition">Limpiar</button>
+                            <button onclick="runLabCode()" class="btn-3d btn-3d-sm bg-kodoPrimary hover:bg-kodoPrimary/90 text-white font-extrabold text-xs px-4 py-1.5 rounded-xl shadow-primary flex items-center gap-1.5">
+                                ▶ EJECUTAR
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="lab-editor" spellcheck="false" class="w-full h-72 p-4 font-mono text-sm bg-[#161622] text-indigo-200 focus:outline-none resize-none leading-relaxed"></textarea>
+                </div>
+
+                <!-- Panel Salida (Consola / Tabla SQL / Vista Previa HTML) -->
+                <div class="bg-white dark:bg-slate-800 border-2 border-kodoBorder dark:border-slate-700 rounded-2xl overflow-hidden flex flex-col shadow-sm">
+                    <div class="bg-[#F2EFE9] dark:bg-slate-900/70 px-4 py-2.5 border-b-2 border-kodoBorder dark:border-slate-700 flex items-center justify-between">
+                        <span id="lab-output-label" class="font-mono text-xs font-bold text-slate-600 dark:text-slate-400">Salida (Consola)</span>
+                        <button onclick="clearLabOutput()" class="text-xs font-bold text-slate-500 hover:text-kodoPrimary px-2 py-1 rounded-lg transition">Borrar</button>
+                    </div>
+                    <div id="lab-output" class="w-full h-72 p-4 font-mono text-sm bg-[#1E1E2E] text-slate-100 overflow-auto whitespace-pre-wrap leading-relaxed">
+                        <span class="text-slate-400 italic">Presiona "EJECUTAR" para ver el resultado...</span>
+                    </div>
+                    <iframe id="lab-iframe" class="hidden w-full h-72 bg-white border-0" sandbox="allow-scripts"></iframe>
+                </div>
+            </div>
+
+            <!-- Ayuda rápida contextual -->
+            <div id="lab-help" class="bg-white dark:bg-slate-800/80 border-2 border-kodoBorder dark:border-slate-700 rounded-2xl p-4 text-sm shadow-sm"></div>
+        </section>
+
+        <!-- VISTA 3: PERFIL Y PROGRESO -->
+        <section id="view-profile" class="hidden py-6 flex flex-col gap-6">
+            <div class="bg-white dark:bg-slate-800 border-2 border-kodoBorder dark:border-slate-700 rounded-3xl p-6 flex flex-col sm:flex-row items-center gap-5 shadow-sm">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-kodoPrimary to-kodoCoral flex items-center justify-center text-4xl shadow-lg border-4 border-white dark:border-slate-700 shrink-0">
+                    🧑‍💻
+                </div>
+                <div class="text-center sm:text-left flex-1">
+                    <h2 class="text-2xl font-extrabold">Estudiante KodoLab</h2>
+                    <p class="text-slate-500 dark:text-slate-400 font-semibold text-sm mt-0.5">Construyendo habilidades reales paso a paso</p>
+                    <div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
+                        <span class="px-3 py-1 rounded-xl bg-orange-50 dark:bg-orange-950/40 text-kodoCoral font-extrabold text-xs">🔥 Racha: <span id="prof-streak">1</span> día</span>
+                        <span class="px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-kodoAmberDark dark:text-kodoAmber font-extrabold text-xs">⚡ Total: <span id="prof-xp">0</span> XP</span>
+                        <span class="px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-kodoPrimary dark:text-indigo-300 font-extrabold text-xs">✅ <span id="prof-lessons">0</span> / 128 lecciones</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insignias desbloqueables -->
+            <div class="bg-white dark:bg-slate-800 border-2 border-kodoBorder dark:border-slate-700 rounded-2xl p-5 shadow-sm">
+                <h3 class="font-extrabold text-lg mb-3">🏅 Insignias y logros</h3>
+                <div id="profile-badges" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- Meta diaria -->
+            <div class="bg-white dark:bg-slate-800 border-2 border-kodoBorder dark:border-slate-700 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-extrabold text-lg">🎯 Meta diaria</h3>
+                    <span id="daily-goal-text" class="text-sm font-extrabold text-kodoCoral">0 / 50 XP</span>
+                </div>
+                <div class="w-full h-4 bg-[#EAE6DC] dark:bg-slate-700 rounded-full overflow-hidden">
+                    <div id="daily-goal-bar" class="h-full bg-kodoCoral rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Progreso por cada lenguaje -->
+            <div>
+                <h3 class="font-extrabold text-lg mb-3">📚 Progreso por lenguaje</h3>
+                <div id="profile-languages" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+    <nav id="bottom-nav" class="fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-slate-900 border-t-2 border-kodoBorder dark:border-slate-800 px-2 py-2">
+        <div class="max-w-lg mx-auto flex items-center justify-around">
+            <button id="nav-path" onclick="switchTab('path')" class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 px-4 py-2 rounded-2xl font-extrabold text-xs sm:text-sm border-2 border-kodoPrimary bg-indigo-50 dark:bg-indigo-950/50 text-kodoPrimary transition">
+                <span class="text-lg">🗺️</span><span>Aprender</span>
+            </button>
+            <button id="nav-lab" onclick="switchTab('lab')" class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 px-4 py-2 rounded-2xl font-extrabold text-xs sm:text-sm border-2 border-transparent text-slate-500 hover:bg-kodoBg dark:hover:bg-slate-800 transition">
+                <span class="text-lg">🧪</span><span>Laboratorio</span>
+            </button>
+            <button id="nav-profile" onclick="switchTab('profile')" class="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 px-4 py-2 rounded-2xl font-extrabold text-xs sm:text-sm border-2 border-transparent text-slate-500 hover:bg-kodoBg dark:hover:bg-slate-800 transition">
+                <span class="text-lg">📊</span><span>Perfil</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MODAL DE SELECTOR DE LENGUAJE -->
+    <div id="lang-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-kodoBorder dark:border-slate-700 animate-slide-up">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-2xl font-extrabold">Elige tu ruta en KodoLab</h3>
+                <button onclick="closeLangModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-extrabold text-2xl px-2">✕</button>
+            </div>
+            <p class="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-5">Tu progreso se guarda por separado para cada lenguaje.</p>
+            <div id="lang-modal-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE LECCIÓN INTERACTIVA -->
+    <div id="lesson-overlay" class="hidden fixed inset-0 z-40 bg-kodoBg dark:bg-slate-900 flex flex-col">
+        <div class="w-full max-w-3xl mx-auto px-4 pt-4 pb-2 flex items-center gap-4">
+            <button onclick="exitLesson()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-extrabold text-2xl p-1 transition">✕</button>
+            <div class="flex-1 h-4 bg-[#E6E2D8] dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="lesson-progress-bar" class="h-full bg-kodoPrimary rounded-full transition-all duration-300 relative" style="width: 0%;">
+                    <div class="absolute top-1 left-2 right-2 h-1 bg-white/30 rounded-full"></div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 font-extrabold text-kodoError">
+                <span class="text-xl">❤️</span>
+                <span id="lesson-hearts">5</span>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto px-4 py-4 flex flex-col">
+            <div id="exercise-container" class="w-full max-w-2xl mx-auto my-auto flex flex-col gap-5"></div>
+        </div>
+
+        <div id="lesson-footer" class="border-t-2 border-kodoBorder dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-4 sm:py-5 transition-colors duration-200">
+            <div class="w-full max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div id="feedback-box" class="hidden flex items-start gap-3 w-full sm:w-auto">
+                    <div id="feedback-icon" class="w-12 h-12 rounded-full flex items-center justify-center text-2xl shrink-0 bg-white shadow-sm"></div>
+                    <div>
+                        <h4 id="feedback-title" class="font-extrabold text-xl"></h4>
+                        <p id="feedback-text" class="text-sm font-semibold opacity-90"></p>
+                    </div>
+                </div>
+                <button id="btn-skip" onclick="skipExercise()" class="hidden sm:block btn-3d border-2 border-kodoBorder dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 font-extrabold px-6 py-3 rounded-2xl uppercase tracking-wide text-sm hover:bg-kodoBg dark:hover:bg-slate-700 shadow-warm">Saltar</button>
+                <button id="btn-check" onclick="handleCheckOrContinue()" disabled class="w-full sm:w-auto btn-3d bg-[#E6E2D8] dark:bg-slate-800 text-slate-400 font-extrabold px-10 py-3.5 rounded-2xl uppercase tracking-wider text-sm sm:text-base transition cursor-not-allowed">COMPROBAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE LECCIÓN COMPLETADA -->
+    <div id="complete-overlay" class="hidden fixed inset-0 z-50 bg-kodoBg dark:bg-slate-900 flex flex-col items-center justify-center p-6 text-center">
+        <div class="max-w-md w-full flex flex-col items-center gap-6 bg-white dark:bg-slate-800 border-2 border-kodoBorder dark:border-slate-700 rounded-3xl p-8 shadow-sm">
+            <div class="text-7xl animate-float">🏆</div>
+            <div>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-kodoPrimary">¡Lección completada!</h2>
+                <p id="complete-subtitle" class="text-slate-500 dark:text-slate-400 font-semibold mt-2"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-4 w-full">
+                <div class="bg-amber-50 dark:bg-amber-950/30 border-2 border-kodoAmber rounded-2xl p-4">
+                    <div class="text-xs font-extrabold uppercase text-kodoAmberDark">XP Ganados</div>
+                    <div id="complete-xp" class="text-3xl font-extrabold text-kodoAmberDark dark:text-kodoAmber mt-1">+20</div>
+                </div>
+                <div class="bg-emerald-50 dark:bg-emerald-950/30 border-2 border-kodoSuccess rounded-2xl p-4">
+                    <div class="text-xs font-extrabold uppercase text-kodoSuccessDark">Precisión</div>
+                    <div id="complete-acc" class="text-3xl font-extrabold text-kodoSuccessDark dark:text-kodoSuccess mt-1">100%</div>
+                </div>
+            </div>
+            <button onclick="finishLessonToMap()" class="w-full btn-3d bg-kodoPrimary hover:bg-kodoPrimary/90 text-white font-extrabold py-4 rounded-2xl shadow-primary uppercase tracking-wider text-lg">CONTINUAR</button>
+        </div>
+    </div>
+
+    <!-- MODAL DE VIDAS -->
+    <div id="hearts-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-2 border-kodoBorder dark:border-slate-700 animate-slide-up">
+            <div class="text-5xl mb-3">❤️</div>
+            <h3 class="text-2xl font-extrabold mb-2">Tus Vidas: <span id="modal-hearts-count" class="text-kodoError">5</span>/5</h3>
+            <p class="text-slate-500 dark:text-slate-400 font-semibold text-sm mb-6">Cada error te quita un corazón. ¡Recárgalos gratis para seguir practicando!</p>
+            <div class="flex flex-col gap-3">
+                <button onclick="refillHearts()" class="w-full btn-3d bg-kodoError text-white font-extrabold py-3.5 rounded-2xl shadow-error uppercase tracking-wide">Recargar vidas gratis</button>
+                <button onclick="closeHeartsModal()" class="w-full font-extrabold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 py-2">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SIN VIDAS -->
+    <div id="no-hearts-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-2 border-kodoBorder dark:border-slate-700">
+            <div class="text-6xl mb-3">💔</div>
+            <h3 class="text-2xl font-extrabold mb-2 text-kodoError">¡Te quedaste sin vidas!</h3>
+            <p class="text-slate-500 dark:text-slate-400 font-semibold text-sm mb-6">Recarga tus corazones para continuar aprendiendo o vuelve al mapa.</p>
+            <div class="flex flex-col gap-3">
+                <button onclick="refillHeartsAndContinue()" class="w-full btn-3d bg-kodoPrimary text-white font-extrabold py-3.5 rounded-2xl shadow-primary uppercase tracking-wide">Recargar y seguir</button>
+                <button onclick="exitLessonFromModal()" class="w-full font-extrabold text-slate-400 hover:text-slate-600 py-2">Volver al mapa</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. METADATOS DE LENGUAJES Y HELPERS DE EJERCICIOS
+           ========================================================= */
+        const LANGUAGES = {
+            python: {
+                id: 'python', name: 'Python', icon: '🐍', color: 'bg-kodoPrimary', shadow: 'shadow-primary',
+                textClass: 'text-kodoPrimary', borderClass: 'border-kodoPrimary', bannerGrad: 'from-kodoPrimary to-kodoPurple',
+                desc: 'Ideal para empezar, datos e IA', file: 'programa.py',
+                help: 'Soporta variables (<code>x = 10</code>), <code>print()</code>, operaciones, <code>if/elif/else</code> y <code>for i in range(n):</code>.'
+            },
+            javascript: {
+                id: 'javascript', name: 'JavaScript', icon: '⚡', color: 'bg-kodoCoral', shadow: 'shadow-coral',
+                textClass: 'text-kodoCoral', borderClass: 'border-kodoCoral', bannerGrad: 'from-kodoCoral to-kodoAmber',
+                desc: 'Web interactiva y apps', file: 'script.js',
+                help: 'Ejecuta JavaScript real en un sandbox seguro capturando todo lo que imprimas con <code>console.log()</code>.'
+            },
+            sql: {
+                id: 'sql', name: 'SQL', icon: '🗄️', color: 'bg-kodoTeal', shadow: 'shadow-teal',
+                textClass: 'text-kodoTeal', borderClass: 'border-kodoTeal', bannerGrad: 'from-kodoTeal to-kodoPrimary',
+                desc: 'Bases de datos y consultas', file: 'consulta.sql',
+                help: 'Tablas disponibles: <code>usuarios</code> (id, nombre, ciudad, edad), <code>productos</code> (id, nombre, categoria, precio), <code>ventas</code> (id, usuario, producto, total). Soporta SELECT, WHERE, ORDER BY, LIMIT y COUNT(*).'
+            },
+            htmlcss: {
+                id: 'htmlcss', name: 'HTML & CSS', icon: '🎨', color: 'bg-kodoPurple', shadow: 'shadow-purple',
+                textClass: 'text-kodoPurple', borderClass: 'border-kodoPurple', bannerGrad: 'from-kodoPurple to-kodoCoral',
+                desc: 'Estructura y diseño web', file: 'index.html',
+                help: 'Escribe HTML y CSS (usando <code>&lt;style&gt;</code>) y observa la <b>vista previa en vivo</b> al ejecutar.'
+            }
+        };
+
+        /* Helpers para construir ejercicios legibles */
+        const mcq = (prompt, code, options, answer, explanation) => ({ type: 'mcq', prompt, code, options, answer, explanation });
+        const blk = (prompt, tokens, answer, explanation) => ({ type: 'blocks', prompt, tokens, answer, explanation });
+        const fill = (prompt, before, after, answer, placeholder, explanation) => ({ type: 'fill', prompt, before, after, answer, placeholder, explanation });
+        const dbg = (prompt, code, options, answer, explanation) => ({ type: 'debug', prompt, code, options, answer, explanation });
+
+        /* =========================================================
+           2. CURRÍCULO COMPLETO: 4 LENGUAJES x 8 UNIDADES x 4 LECCIONES (128 TOTAL)
+           ========================================================= */
+        const CURRICULUM = {
+            python: [
+                { title: 'Unidad 1: Fundamentos y Variables', desc: 'Sintaxis básica, variables y entrada/salida', color: 'bg-kodoPrimary', shadow: 'shadow-primary', lessons: [
+                    { id: 'py-1-1', title: 'Hola Mundo y print', icon: '👋', xp: 20, exercises: [
+                        mcq('¿Qué función muestra texto en consola?', '_____("Hola Mundo")', ['echo', 'print', 'show', 'write'], 1, 'print() imprime información en la consola.'),
+                        blk('Imprime "¡Hola!" en Python', ['print', '(', '"¡Hola!"', ')', 'echo', 'input'], ['print', '(', '"¡Hola!"', ')'], 'Los textos van entre comillas dentro de print().'),
+                        fill('Imprime el número 42:', 'print(', ')', '42', 'número', 'Los números no necesitan comillas.'),
+                        dbg('Corrige la llamada a print:', 'Print("Hola")', ['Usar minúsculas: print', 'Quitar comillas', 'Añadir ;', 'Usar []'], 0, 'Python distingue mayúsculas de minúsculas.')
+                    ]},
+                    { id: 'py-1-2', title: 'Variables y tipos', icon: '📦', xp: 20, exercises: [
+                        mcq('¿Qué tipo de dato es 3.14?', 'pi = 3.14', ['int', 'str', 'float', 'bool'], 2, 'Los decimales en Python son float.'),
+                        blk('Crea la variable edad igual a 20', ['edad', '=', '20', '==', 'let', 'int'], ['edad', '=', '20'], 'Un solo = asigna valor.'),
+                        fill('Verifica el tipo de dato de x:', '', '(x)', 'type', 'función', 'type(x) devuelve la clase del objeto.'),
+                        dbg('Corrige la asignación de texto:', 'ciudad = Madrid', ['Falta ;', 'Madrid debe ir entre comillas', 'Usar ==', 'Escribir PRINT'], 1, 'Los textos siempre llevan comillas.')
+                    ]},
+                    { id: 'py-1-3', title: 'Entrada input() y casting', icon: '⌨️', xp: 20, exercises: [
+                        mcq('¿Qué devuelve siempre input()?', 'x = input("Tu nombre: ")', ['int', 'str (texto)', 'bool', 'float'], 1, 'input() siempre devuelve una cadena de texto.'),
+                        fill('Completa la función para leer del usuario:', 'nombre = ', '("¿Nombre?")', 'input', 'función', 'input() captura lo que escribe el usuario.'),
+                        blk('Convierte "25" a entero', ['edad', '=', 'int', '("25")', 'str'], ['edad', '=', 'int', '("25")'], 'int() convierte cadenas numéricas a enteros.'),
+                        dbg('Corrige la suma con input:', 'n = input("Num: ")\nprint(n + 5)', ['Convertir n con int(n)', 'Usar str(5)', 'Quitar print', 'Nada'], 0, 'No puedes sumar un texto con un entero directamente.')
+                    ]},
+                    { id: 'py-1-4', title: 'Operadores y f-strings', icon: '➕', xp: 25, exercises: [
+                        mcq('¿Cuánto es 2 ** 3 en Python?', 'print(2 ** 3)', ['6', '8', '5', '9'], 1, '** es el operador de potencia (2³ = 8).'),
+                        fill('Usa el operador de módulo (resto):', 'resto = 10 ', ' 3', '%', 'op', '% devuelve el residuo de una división.'),
+                        blk('Crea un f-string con nombre', ['msg', '=', 'f"Hola {nombre}"', '"Hola"'], ['msg', '=', 'f"Hola {nombre}"'], 'Las f-strings interpolan variables con {}.'),
+                        dbg('Corrige la división entera:', 'print(7 / 2)  # quiere 3', ['Usar // para división entera', 'Usar **', 'Usar %', 'Quitar ()'], 0, '// descarta la parte decimal.')
+                    ]}
+                ]},
+                { title: 'Unidad 2: Lógica y Control de Flujo', desc: 'Condicionales y decisiones', color: 'bg-kodoTeal', shadow: 'shadow-teal', lessons: [
+                    { id: 'py-2-1', title: 'Condicionales if/else', icon: '🔀', xp: 25, exercises: [
+                        blk('Verifica si x es mayor que 10', ['if', 'x', '>', '10', ':', 'then', '=='], ['if', 'x', '>', '10', ':'], 'En Python if termina con dos puntos (:).'),
+                        dbg('Corrige la comparación:', 'if puntos = 100:\n    print("Ganaste")', ['Cambiar = por ==', 'Quitar :', 'Usar when', 'Poner ;'], 0, '== compara igualdad; = asigna.'),
+                        mcq('¿Qué bloque se ejecuta si if es False?', 'if False:\n    print("A")\nelse:\n    print("B")', ['A', 'B', 'Ambos', 'Nada'], 1, 'else se ejecuta cuando la condición principal falla.'),
+                        fill('Completa el bloque contrario:', '', ':\n    print("No")', 'else', 'clave', 'else no lleva condición y termina con :.')
+                    ]},
+                    { id: 'py-2-2', title: 'elif y condiciones múltiples', icon: '⚖️', xp: 25, exercises: [
+                        mcq('¿Qué palabra clave añade otra condición tras un if?', 'if x > 0:\n    pass\n____ x == 0:\n    pass', ['else if', 'elif', 'elseif', 'when'], 1, 'Python usa elif para condiciones encadenadas.'),
+                        fill('Combina dos condiciones verdaderas:', 'if a > 0 ', ' b > 0:', 'and', 'operador', 'and exige que ambas condiciones sean True.'),
+                        blk('Comprueba si x es 1 o 2', ['if', 'x == 1', 'or', 'x == 2', ':', 'and'], ['if', 'x == 1', 'or', 'x == 2', ':'], 'or es verdadero si al menos una condición se cumple.'),
+                        dbg('Corrige la sintaxis:', 'else if x < 0:\n    print("Negativo")', ['Cambiar else if por elif', 'Quitar :', 'Usar ()', 'Nada'], 0, 'Python no usa else if, usa elif.')
+                    ]},
+                    { id: 'py-2-3', title: 'Operadores lógicos y not', icon: '🚫', xp: 25, exercises: [
+                        mcq('¿Qué devuelve not True?', 'print(not True)', ['True', 'False', 'None', 'Error'], 1, 'not invierte el valor booleano.'),
+                        fill('Verifica si "a" NO está en la lista:', 'if "a" ', ' in lista:', 'not', 'clave', 'not in comprueba ausencia.'),
+                        blk('Invierte la bandera activo', ['if', 'not', 'activo', ':', '!'], ['if', 'not', 'activo', ':'], 'En Python se usa not, no !. '),
+                        dbg('Corrige el operador:', 'if !listo:\n    print("Espera")', ['Usar not listo', 'Quitar :', 'Usar != listo', 'Nada'], 0, 'El operador ! no existe en Python para negar booleanos.')
+                    ]},
+                    { id: 'py-2-4', title: 'match/case y ternario', icon: '🧩', xp: 30, exercises: [
+                        mcq('¿Qué devuelve "Sí" if 5 > 3 else "No"?', 'r = "Sí" if 5 > 3 else "No"', ['Sí', 'No', 'True', 'Error'], 0, 'El operador ternario en Python es A if cond else B.'),
+                        fill('Palabra para casos en Python 3.10+:', 'match estado:\n    ', ' 200: print("OK")', 'case', 'clave', 'match evalúa cada case.'),
+                        blk('Asigna mayor con ternario', ['m = a', 'if', 'a > b', 'else', 'b'], ['m = a', 'if', 'a > b', 'else', 'b'], 'Primero el valor verdadero, luego la condición y else.'),
+                        dbg('Corrige el caso por defecto en match:', 'match x:\n    default: print("Otro")', ['Usar case _:', 'Quitar :', 'Usar else:', 'Nada'], 0, 'case _: captura cualquier valor restante.')
+                    ]}
+                ]},
+                { title: 'Unidad 3: Bucles e Iteración', desc: 'Repite tareas con for y while', color: 'bg-kodoCoral', shadow: 'shadow-coral', lessons: [
+                    { id: 'py-3-1', title: 'Bucles for y range()', icon: '🔁', xp: 25, exercises: [
+                        mcq('¿Cuántas veces imprime "Hi"?', 'for i in range(4):\n    print("Hi")', ['3', '4', '5', 'Infinitas'], 1, 'range(4) genera 0, 1, 2, 3 (4 veces).'),
+                        blk('Recorre la lista frutas', ['for', 'f', 'in', 'frutas', ':', 'of', 'while'], ['for', 'f', 'in', 'frutas', ':'], 'La sintaxis es for item in lista:'),
+                        fill('Genera números del 1 al 5:', 'for i in range(1, ', '):', '6', 'límite', 'El límite superior de range() es exclusivo.'),
+                        dbg('Corrige el encabezado:', 'for i in range(5)\n    print(i)', ['Faltan los dos puntos :', 'Quitar range', 'Usar {}', 'Nada'], 0, 'Todo bucle for requiere : al final.')
+                    ]},
+                    { id: 'py-3-2', title: 'Bucles while', icon: '⏳', xp: 25, exercises: [
+                        mcq('¿Cuándo se detiene un bucle while?', 'while cond:\n    pass', ['Al ser True', 'Al ser False', 'Nunca', 'En 10 pasos'], 1, 'while se repite mientras la condición sea True.'),
+                        fill('Incrementa el contador en 1:', 'n ', ' 1', '+=', 'op', 'n += 1 equivale a n = n + 1.'),
+                        blk('Repite mientras x sea mayor que 0', ['while', 'x > 0', ':', 'for'], ['while', 'x > 0', ':'], 'while evalúa la condición antes de cada vuelta.'),
+                        dbg('Evita el bucle infinito:', 'n = 1\nwhile n <= 3:\n    print(n)', ['Incrementar n (n += 1)', 'Quitar :', 'Usar print("n")', 'Nada'], 0, 'Si n no cambia, la condición nunca será False.')
+                    ]},
+                    { id: 'py-3-3', title: 'break y continue', icon: '⏭️', xp: 30, exercises: [
+                        mcq('¿Qué palabra detiene un bucle inmediatamente?', 'while True:\n    _____', ['stop', 'exit', 'break', 'end'], 2, 'break sale del bucle al instante.'),
+                        fill('Salta a la siguiente iteración:', 'if i == 2:\n    ', '', 'continue', 'clave', 'continue omite el resto del cuerpo actual.'),
+                        blk('Sal del bucle si x es 0', ['if x == 0:', 'break', 'continue'], ['if x == 0:', 'break'], 'break termina el ciclo por completo.'),
+                        dbg('Quiero saltar los pares, no terminar:', 'for i in range(5):\n    if i % 2 == 0:\n        break', ['Cambiar break por continue', 'Quitar if', 'Usar return', 'Nada'], 0, 'continue salta solo la iteración actual.')
+                    ]},
+                    { id: 'py-3-4', title: 'enumerate() y zip()', icon: '🔢', xp: 30, exercises: [
+                        mcq('¿Qué devuelve enumerate(lista)?', 'for i, v in enumerate(["a","b"]):', ['Solo índices', 'Índice y valor', 'Solo valores', 'Longitud'], 1, 'enumerate() entrega pares (índice, elemento).'),
+                        fill('Recorre dos listas a la vez:', 'for a, b in ', '(nombres, edades):', 'zip', 'función', 'zip() empareja elementos de varios iterables.'),
+                        blk('Obtén índice y valor de items', ['for i, v in', 'enumerate(items)', ':', 'zip'], ['for i, v in', 'enumerate(items)', ':'], 'enumerate evita crear contadores manuales.'),
+                        dbg('Corrige el desempaquetado:', 'for i in enumerate(lista):\n    print(i, v)', ['Usar for i, v in enumerate(lista):', 'Quitar enumerate', 'Usar zip', 'Nada'], 0, 'Debes declarar dos variables para índice y valor.')
+                    ]}
+                ]},
+                { title: 'Unidad 4: Estructuras de Datos', desc: 'Listas, tuplas, diccionarios y sets', color: 'bg-kodoPurple', shadow: 'shadow-purple', lessons: [
+                    { id: 'py-4-1', title: 'Listas y slicing', icon: '📋', xp: 30, exercises: [
+                        mcq('¿Qué imprime colores[0]?', 'colores = ["rojo", "azul"]', ['rojo', 'azul', '0', 'Error'], 0, 'Los índices en Python empiezan en 0.'),
+                        fill('Agrega "uva" al final:', 'frutas.', '("uva")', 'append', 'método', '.append() añade un elemento al final.'),
+                        blk('Obtén los primeros 3 elementos', ['sub', '=', 'nums[:3]', 'nums[3:]'], ['sub', '=', 'nums[:3]'], '[:3] toma los índices 0, 1 y 2.'),
+                        dbg('Corrige el acceso al último elemento:', 'print(lista[len(lista)])', ['Usar lista[-1]', 'Usar lista[0]', 'Usar lista.last()', 'Nada'], 0, 'El índice -1 siempre apunta al último elemento.')
+                    ]},
+                    { id: 'py-4-2', title: 'Tuplas inmutables', icon: '🔒', xp: 30, exercises: [
+                        mcq('¿Qué característica define a una tupla?', 'p = (10, 20)', ['Es mutable', 'Es inmutable', 'Usa llaves {}', 'No tiene índice'], 1, 'Una vez creada, no puedes modificar sus elementos.'),
+                        fill('Crea una tupla de un solo elemento:', 't = (5', ')', ',', 'carácter', 'La coma final distingue una tupla de un paréntesis normal.'),
+                        blk('Desempaqueta x, y de punto', ['x, y', '=', 'punto', '()'], ['x, y', '=', 'punto'], 'El desempaquetado asigna cada posición a una variable.'),
+                        dbg('¿Por qué falla t[0] = 9?', 't = (1, 2)\nt[0] = 9', ['Las tuplas no permiten reasignar elementos', 'Falta ;', 'Usar [] en print', 'Nada'], 0, 'Usa una lista si necesitas modificar valores.')
+                    ]},
+                    { id: 'py-4-3', title: 'Diccionarios clave-valor', icon: '🗂️', xp: 30, exercises: [
+                        blk('Crea un diccionario vacío llamado perfil', ['perfil', '=', '{}', '[]', '()', ':'], ['perfil', '=', '{}'], 'Las llaves {} crean diccionarios.'),
+                        mcq('¿Cómo accedemos al nombre?', 'u = {"nombre": "Ana"}', ['u[0]', 'u["nombre"]', 'u.get()', 'u->nombre'], 1, 'Se accede usando la clave entre corchetes.'),
+                        fill('Lee una clave sin lanzar error si falta:', 'u.', '("correo", "")', 'get', 'método', '.get() devuelve un valor por defecto seguro.'),
+                        dbg('Corrige el recorrido de clave y valor:', 'for k, v in d:\n    print(k, v)', ['Usar d.items()', 'Usar d.keys()', 'Usar d.values()', 'Nada'], 0, '.items() devuelve pares (clave, valor).')
+                    ]},
+                    { id: 'py-4-4', title: 'Sets y operaciones', icon: '⭕', xp: 35, exercises: [
+                        mcq('¿Qué hace set([1, 2, 2, 3])?', 'print(set([1, 2, 2, 3]))', ['[1,2,2,3]', '{1, 2, 3}', 'Error', '(1,2,3)'], 1, 'Los sets eliminan duplicados automáticamente.'),
+                        fill('Agrega un elemento a un set:', 's.', '(10)', 'add', 'método', 'Los sets usan .add() en lugar de .append().'),
+                        blk('Calcula la intersección entre a y b', ['comun', '=', 'a', '&', 'b'], ['comun', '=', 'a', '&', 'b'], '& devuelve elementos presentes en ambos sets.'),
+                        dbg('Corrige la creación de un set vacío:', 'vacio = {}', ['Usar set() para un set vacío', 'Usar []', 'Usar ()', 'Nada'], 0, '{} crea un diccionario vacío, no un set.')
+                    ]}
+                ]},
+                { title: 'Unidad 5: Funciones, Alcance y Lambdas', desc: 'Código modular y reutilizable', color: 'bg-kodoPrimary', shadow: 'shadow-primary', lessons: [
+                    { id: 'py-5-1', title: 'Definir funciones def', icon: '🧩', xp: 35, exercises: [
+                        blk('Define una función saludar', ['def', 'saludar', '()', ':', 'function', 'var'], ['def', 'saludar', '()', ':'], 'def declara una función en Python.'),
+                        fill('Palabra clave para definir función:', '', ' sumar(a, b):', 'def', 'clave', 'Todas las funciones empiezan con def.'),
+                        mcq('¿Qué devuelve una función sin return?', 'def f(): pass\nprint(f())', ['0', 'False', 'None', 'Error'], 2, 'Por defecto toda función devuelve None.'),
+                        dbg('Corrige el valor por defecto:', 'def saluda(n="Ana"):\n    return n\nsaluda', ['Faltan () para llamar saluda()', 'Quitar =', 'Usar let', 'Nada'], 0, 'Sin paréntesis solo referencias la función.')
+                    ]},
+                    { id: 'py-5-2', title: 'Return, *args y **kwargs', icon: '↩️', xp: 35, exercises: [
+                        mcq('¿Qué palabra devuelve un resultado?', 'def doble(n):\n    _____ n * 2', ['send', 'output', 'return', 'give'], 2, 'return entrega el valor al llamador.'),
+                        fill('Devuelve la variable total:', '    ', ' total', 'return', 'clave', 'return finaliza la función enviando el valor.'),
+                        blk('Acepta múltiples argumentos posicionales', ['def f(', '*args', '):', '**args'], ['def f(', '*args', '):'], '*args empaqueta argumentos en una tupla.'),
+                        dbg('Corrige la función con kwargs:', 'def info(kwargs):\n    print(kwargs)', ['Usar **kwargs para recibir claves', 'Usar *kwargs', 'Quitar def', 'Nada'], 0, '**kwargs agrupa argumentos nombrados en un dict.')
+                    ]},
+                    { id: 'py-5-3', title: 'Alcance (Scope)', icon: '🔭', xp: 35, exercises: [
+                        mcq('¿Qué es una variable creada dentro de una función?', 'def f():\n    x = 1', ['Global', 'Local', 'Constante', 'Pública'], 1, 'Las variables locales solo existen dentro de esa función.'),
+                        fill('Declara acceso a una variable global:', 'def f():\n    ', ' contador', 'global', 'clave', 'global permite modificar una variable del módulo.'),
+                        blk('Devuelve el nuevo valor en lugar de global', ['return', 'contador + 1', 'global'], ['return', 'contador + 1'], 'Es mejor práctica retornar valores que usar global.'),
+                        dbg('¿Por qué falla print(x)?', 'def f(): x = 5\nf()\nprint(x)', ['x es local a f y no existe fuera', 'Falta ;', 'Usar int(x)', 'Nada'], 0, 'Debes retornar x o definirla fuera.')
+                    ]},
+                    { id: 'py-5-4', title: 'Funciones lambda, map y filter', icon: 'λ', xp: 40, exercises: [
+                        mcq('¿Qué hace lambda x: x * 2?', 'doble = lambda x: x * 2', ['Crea un bucle', 'Función anónima', 'Crea una clase', 'Error'], 1, 'lambda define funciones breves de una línea.'),
+                        fill('Filtra elementos con condición:', 'pares = list(', '(lambda x: x%2==0, nums))', 'filter', 'función', 'filter() conserva los items que cumplen True.'),
+                        blk('Ordena por longitud con lambda', ['sorted(palabras,', 'key=lambda', 'w: len(w))'], ['sorted(palabras,', 'key=lambda', 'w: len(w))'], 'key permite personalizar el criterio de orden.'),
+                        dbg('¿Por qué print(map(...)) muestra <map object>?', 'print(map(str, [1,2]))', ['Envolver con list(map(...))', 'Usar tuple()', 'Quitar print', 'Nada'], 0, 'map y filter devuelven iteradores perezosos.')
+                    ]}
+                ]},
+                { title: 'Unidad 6: Programación Orientada a Objetos', desc: 'Clases, instancias y herencia', color: 'bg-kodoTeal', shadow: 'shadow-teal', lessons: [
+                    { id: 'py-6-1', title: 'Clases y __init__', icon: '🏛️', xp: 40, exercises: [
+                        blk('Define una clase Usuario', ['class', 'Usuario', ':', 'def', 'object'], ['class', 'Usuario', ':'], 'class inicia la definición de una clase.'),
+                        fill('Nombre del método constructor:', 'def ', '(self, nombre):', '__init__', 'método', '__init__ se ejecuta al crear una instancia.'),
+                        mcq('¿Qué representa self en un método?', 'def hola(self):', ['La clase padre', 'La instancia actual', 'Un módulo', 'Un error'], 1, 'self apunta al objeto concreto que llama al método.'),
+                        dbg('Corrige el constructor:', 'class Perro:\n    def __init__(nombre):\n        self.nombre = nombre', ['Falta self como primer parámetro', 'Quitar class', 'Usar var', 'Nada'], 0, 'Todos los métodos de instancia reciben self.')
+                    ]},
+                    { id: 'py-6-2', title: 'Métodos y atributos', icon: '⚙️', xp: 40, exercises: [
+                        mcq('¿Cómo llamas al método ladrar de mi_perro?', 'mi_perro = Perro()', ['mi_perro.ladrar()', 'ladrar(mi_perro)', 'Perro->ladrar', 'call ladrar'], 0, 'Se usa notación de punto con paréntesis.'),
+                        fill('Método que define representación en texto:', 'def ', '(self):\n    return self.nombre', '__str__', 'método', '__str__ controla qué muestra print(objeto).'),
+                        blk('Asigna el atributo saldo', ['self.saldo', '=', 'saldo', '=='], ['self.saldo', '=', 'saldo'], 'self.saldo guarda el dato dentro de la instancia.'),
+                        dbg('¿Por qué no se guarda el nombre?', 'def __init__(self, n):\n    nombre = n', ['Usar self.nombre = n', 'Usar global n', 'Quitar self', 'Nada'], 0, 'Sin self., nombre se pierde al terminar __init__.')
+                    ]},
+                    { id: 'py-6-3', title: 'Herencia y super()', icon: '🧬', xp: 45, exercises: [
+                        blk('Haz que Gato herede de Animal', ['class', 'Gato', '(Animal)', ':', 'extends'], ['class', 'Gato', '(Animal)', ':'], 'La clase padre se coloca entre paréntesis.'),
+                        fill('Llama al constructor del padre:', '', '().__init__(nombre)', 'super', 'función', 'super() accede a métodos de la superclase.'),
+                        mcq('¿Cómo se llama redefinir un método heredado?', 'class Gato(Animal):\n    def hablar(self): ...', ['Sobreescritura', 'Casting', 'Importación', 'Iteración'], 0, 'Sobreescribir permite comportamiento específico.'),
+                        dbg('Corrige la herencia:', 'class Hijo extends Padre:', ['Usar class Hijo(Padre):', 'Quitar :', 'Usar inherits', 'Nada'], 0, 'Python usa paréntesis en lugar de extends.')
+                    ]},
+                    { id: 'py-6-4', title: 'Encapsulación y @property', icon: '🛡️', xp: 45, exercises: [
+                        mcq('¿Qué prefijo indica atributo privado por convención?', 'self._saldo = 0', ['$', '_', '#', '@'], 1, 'Un guion bajo _ indica uso interno.'),
+                        fill('Decorador para crear un getter:', '@', '\ndef edad(self): return self._edad', 'property', 'decorador', '@property permite acceder a un método como atributo.'),
+                        blk('Usa decorador de método estático', ['@staticmethod', 'def', 'ayuda():'], ['@staticmethod', 'def', 'ayuda():'], '@staticmethod no recibe self ni cls.'),
+                        dbg('Corrige la propiedad:', 'obj.edad()  # edad tiene @property', ['Llamar sin paréntesis: obj.edad', 'Quitar @property', 'Usar self', 'Nada'], 0, 'Una @property se lee como un atributo normal.')
+                    ]}
+                ]},
+                { title: 'Unidad 7: Errores, Archivos y Módulos', desc: 'Robustez e integración con el sistema', color: 'bg-kodoCoral', shadow: 'shadow-coral', lessons: [
+                    { id: 'py-7-1', title: 'Manejo de errores try/except', icon: '🛡️', xp: 35, exercises: [
+                        mcq('¿Qué bloque captura errores en Python?', 'try:\n    x = 1 / 0\n_____:\n    print("Error")', ['catch', 'except', 'error', 'rescue'], 1, 'Python usa try / except para manejar excepciones.'),
+                        fill('Bloque que se ejecuta siempre al final:', '', ':\n    print("Listo")', 'finally', 'clave', 'finally corre haya o no habido excepción.'),
+                        blk('Lanza un error personalizado', ['raise', 'ValueError', '("Inválido")', 'throw'], ['raise', 'ValueError', '("Inválido")'], 'raise dispara una excepción en Python.'),
+                        dbg('Evita dividir entre cero:', 'def div(a, b):\n    return a / b', ['Validar b != 0', 'Usar *', 'Quitar return', 'Usar str(a)'], 0, 'Dividir por cero lanza ZeroDivisionError.')
+                    ]},
+                    { id: 'py-7-2', title: 'Leer y escribir archivos', icon: '📄', xp: 40, exercises: [
+                        blk('Abre datos.txt en modo lectura con with', ['with', 'open("datos.txt", "r")', 'as', 'f:'], ['with', 'open("datos.txt", "r")', 'as', 'f:'], 'with cierra el archivo automáticamente.'),
+                        fill('Modo para escribir sobrescribiendo:', 'open("nota.txt", "', '")', 'w', 'modo', '"w" escribe; "a" añade; "r" lee.'),
+                        mcq('¿Por qué se recomienda usar with open()?', 'with open("a.txt") as f:', ['Es más lento', 'Cierra el archivo solo', 'Borra errores', 'Encripta datos'], 1, 'El context manager garantiza el cierre.'),
+                        dbg('Corrige la escritura:', 'with open("a.txt", "r") as f:\n    f.write("hola")', ['Cambiar "r" por "w" o "a"', 'Quitar with', 'Usar read()', 'Nada'], 0, 'No puedes escribir en un archivo abierto solo para lectura.')
+                    ]},
+                    { id: 'py-7-3', title: 'Módulos e imports', icon: '📦', xp: 40, exercises: [
+                        mcq('¿Qué módulo genera números aleatorios?', 'import _____', ['math', 'random', 'time', 'sys'], 1, 'random permite usar random.randint().'),
+                        fill('Importa solo sqrt desde math:', 'from math ', ' sqrt', 'import', 'clave', 'from módulo import nombre evita escribir el prefijo.'),
+                        blk('Importa datetime con alias dt', ['import', 'datetime', 'as', 'dt'], ['import', 'datetime', 'as', 'dt'], 'as crea un alias corto para el módulo.'),
+                        dbg('Corrige la importación:', 'import sqrt from math', ['Usar from math import sqrt', 'Quitar from', 'Usar require', 'Nada'], 0, 'En Python el orden es from paquete import item.')
+                    ]},
+                    { id: 'py-7-4', title: 'JSON y fechas', icon: '🗓️', xp: 40, exercises: [
+                        mcq('¿Qué convierte un dict a texto JSON?', 'import json', ['json.dumps()', 'json.loads()', 'json.parse()', 'json.toStr()'], 0, 'dumps = dump string (serializar).'),
+                        fill('Convierte un texto JSON a diccionario:', 'data = json.', '(texto)', 'loads', 'función', 'loads = load string (deserializar).'),
+                        blk('Obtén la fecha y hora actual', ['ahora', '=', 'datetime.now()', 'date.get()'], ['ahora', '=', 'datetime.now()'], 'datetime.now() devuelve un objeto datetime.'),
+                        dbg('Corrige la carga de JSON:', 'json.parse(\'{"a":1}\')', ['Usar json.loads(...)', 'Usar json.dumps()', 'Quitar comillas', 'Nada'], 0, 'JSON.parse es de JavaScript; Python usa json.loads.')
+                    ]}
+                ]},
+                { title: 'Unidad 8: Algoritmos y Proyectos Reales', desc: 'De aprendiz a creador de programas', color: 'bg-kodoPurple', shadow: 'shadow-purple', lessons: [
+                    { id: 'py-8-1', title: 'List comprehensions', icon: '⚡', xp: 40, exercises: [
+                        mcq('¿Qué genera [x*2 for x in range(3)]?', 'print([x*2 for x in range(3)])', ['[0, 2, 4]', '[2, 4, 6]', '[1, 2, 3]', 'Error'], 0, 'x toma 0, 1, 2 y se multiplica por 2.'),
+                        fill('Crea una lista de cuadrados:', 'cuad = [n*n ', ' n in range(5)]', 'for', 'clave', 'for recorre cada elemento dentro de los corchetes.'),
+                        blk('Filtra solo mayores a 0', ['pos = [x', 'for x in nums', 'if x > 0]'], ['pos = [x', 'for x in nums', 'if x > 0]'], 'Puedes añadir una condición if al final.'),
+                        dbg('Corrige la comprensión de diccionario:', '{k: v for k, v in d}', ['Usar d.items()', 'Usar []', 'Quitar k:', 'Nada'], 0, 'Para recorrer claves y valores necesitas d.items().')
+                    ]},
+                    { id: 'py-8-2', title: 'Búsqueda y ordenamiento', icon: '🔎', xp: 45, exercises: [
+                        mcq('¿Qué complejidad tiene una búsqueda binaria?', 'Lista ordenada de n elementos', ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'], 1, 'Reduce el espacio de búsqueda a la mitad en cada paso.'),
+                        fill('Ordena una lista sin modificar la original:', 'nueva = ', '(lista)', 'sorted', 'función', 'sorted() devuelve una nueva lista ordenada.'),
+                        blk('Invierte el orden con sorted', ['sorted(nums,', 'reverse=True', ')'], ['sorted(nums,', 'reverse=True', ')'], 'reverse=True ordena de mayor a menor.'),
+                        dbg('¿Por qué falla x = lista.sort()?', 'x = [3,1,2].sort()', ['sort() ordena in-place y devuelve None', 'Falta reverse', 'Usar sorted[]', 'Nada'], 0, 'Usa sorted(lista) si quieres guardar el resultado.')
+                    ]},
+                    { id: 'py-8-3', title: 'Calculadora de presupuesto', icon: '🧮', xp: 45, exercises: [
+                        mcq('Si ingreso=100 y gasto=40, ¿cuánto queda?', 'saldo = ingreso - gasto', ['60', '140', '40', 'Error'], 0, 'La resta calcula el saldo restante.'),
+                        blk('Suma la lista gastos', ['total', '=', 'sum', '(gastos)', 'add', 'len'], ['total', '=', 'sum', '(gastos)'], 'sum() suma todos los números de una lista.'),
+                        fill('Calcula cuántos gastos hay:', 'cantidad = ', '(gastos)', 'len', 'función', 'len() devuelve la cantidad de elementos.'),
+                        dbg('Evita promedio vacío:', 'prom = sum(g) / len(g)', ['Comprobar if len(g) > 0', 'Usar *', 'Usar abs()', 'Nada'], 0, 'Si g está vacía, dividirás entre cero.')
+                    ]},
+                    { id: 'py-8-4', title: 'Mini juego adivina el número', icon: '🎲', xp: 50, exercises: [
+                        mcq('¿Qué función genera un entero entre 1 y 10?', 'import random', ['random.randint(1, 10)', 'random.int(10)', 'math.rand(1,10)', 'rand(10)'], 0, 'randint(a, b) incluye ambos extremos.'),
+                        fill('Compara si el intento es exacto:', 'if intento ', ' secreto:', '==', 'op', '== comprueba si el usuario acertó.'),
+                        blk('Pide un número entero al usuario', ['n =', 'int(', 'input("Número: ")', ')'], ['n =', 'int(', 'input("Número: ")', ')'], 'Combinar int() e input() lee enteros.'),
+                        dbg('Corrige la pista:', 'if intento > secreto:\n    print("Muy bajo")', ['El mensaje debería decir "Muy alto"', 'Cambiar > por ==', 'Usar break', 'Nada'], 0, 'Si intento es mayor que secreto, el usuario se pasó.')
+                    ]}
+                ]}
+            ],
+
+            javascript: [
+                { title: 'Unidad 1: Fundamentos y Tipos', desc: 'Consola, variables y template strings', color: 'bg-kodoCoral', shadow: 'shadow-coral', lessons: [
+                    { id: 'js-1-1', title: 'console.log y comentarios', icon: '📢', xp: 20, exercises: [
+                        mcq('¿Qué imprime texto en la consola de JS?', '_____("Hola JS")', ['print', 'console.log', 'echo', 'System.out'], 1, 'console.log() es el estándar en JavaScript.'),
+                        blk('Muestra "Hola" en consola', ['console.log', '(', '"Hola"', ')', ';', 'print'], ['console.log', '(', '"Hola"', ')', ';'], 'Se usa console.log("texto");'),
+                        fill('Comentario de una línea en JS:', '', ' esto es un comentario', '//', 'símbolo', '// comenta el resto de la línea.'),
+                        dbg('Corrige el error de escritura:', 'consol.log("OK")', ['Falta la e: console.log', 'Usar []', 'Quitar comillas', 'Nada'], 0, 'El objeto global es console.')
+                    ]},
+                    { id: 'js-1-2', title: 'Variables let/const', icon: '📦', xp: 20, exercises: [
+                        mcq('¿Cuál NO se puede reasignar?', '_____ PI = 3.1416;', ['var', 'let', 'const', 'static'], 2, 'const crea una constante cuyo enlace no cambia.'),
+                        fill('Declara una variable modificable:', '', ' puntos = 0;', 'let', 'clave', 'let se usa para variables que cambiarán de valor.'),
+                        blk('Declara una constante llamada app', ['const', 'app', '=', '"KodoLab";'], ['const', 'app', '=', '"KodoLab";'], 'Usa const siempre que no necesites reasignar.'),
+                        dbg('Corrige la reasignación:', 'const x = 1;\nx = 2;', ['Cambiar const por let', 'Quitar ;', 'Usar ==', 'Nada'], 0, 'Una constante no puede reasignarse.')
+                    ]},
+                    { id: 'js-1-3', title: 'Tipos y template strings', icon: '💬', xp: 20, exercises: [
+                        mcq('¿Qué comillas permiten interpolar ${nombre}?', 'const msg = `Hola ${nombre}`;', ['Simples \'', 'Dobles "', 'Invertidas `', 'Ninguna'], 2, 'Los backticks (`) permiten template literals.'),
+                        fill('Inserta la variable edad:', '`Tengo ${', '} años`', 'edad', 'var', '${} inserta expresiones dentro de backticks.'),
+                        blk('Consulta el tipo de x', ['console.log(', 'typeof', 'x', ');'], ['console.log(', 'typeof', 'x', ');'], 'typeof devuelve el tipo primitivo en texto.'),
+                        dbg('Corrige el template string:', 'const s = "Hola ${nombre}";', ['Cambiar comillas dobles por backticks `', 'Quitar $', 'Usar {}', 'Nada'], 0, 'Solo las comillas invertidas interpretan ${}.')
+                    ]},
+                    { id: 'js-1-4', title: 'Operadores y coerción', icon: '➕', xp: 25, exercises: [
+                        mcq('¿Qué operador compara valor Y tipo?', '5 ___ "5" // false', ['==', '===', '!=', '='], 1, '=== realiza comparación estricta.'),
+                        fill('Incrementa x en 1:', 'x', ';', '++', 'op', 'x++ suma 1 al valor actual de x.'),
+                        blk('Comprueba desigualdad estricta', ['if (a', '!==', 'b)'], ['if (a', '!==', 'b)'], '!== verifica distinto valor o tipo.'),
+                        dbg('¿Qué devuelve "5" + 2?', 'console.log("5" + 2);', ['"52" (concatena texto)', '7', 'Error', 'NaN'], 0, 'El operador + concatena si uno es string.')
+                    ]}
+                ]},
+                { title: 'Unidad 2: Condicionales y Operadores', desc: 'Controla el flujo lógico en JS', color: 'bg-kodoPrimary', shadow: 'shadow-primary', lessons: [
+                    { id: 'js-2-1', title: 'if / else if / else', icon: '🔀', xp: 25, exercises: [
+                        blk('Crea un if en JavaScript', ['if', '(x > 5)', '{', '}', 'then', ':'], ['if', '(x > 5)', '{', '}'], 'En JS la condición va entre paréntesis y el bloque entre {}.'),
+                        dbg('Corrige la condición:', 'if edad >= 18 { console.log("OK"); }', ['Faltan () alrededor de la condición', 'Quitar {}', 'Cambiar if por when', 'Usar :'], 0, 'JS requiere paréntesis en la condición del if.'),
+                        mcq('¿Cómo encadenas otra condición en JS?', 'if (a) {} _____ (b) {}', ['elif', 'else if', 'elseif', 'when'], 1, 'JS usa else if (dos palabras).'),
+                        fill('Bloque por defecto:', '', ' { console.log("No"); }', 'else', 'clave', 'else corre si ninguna condición previa es true.')
+                    ]},
+                    { id: 'js-2-2', title: 'Switch y ternario', icon: '⚖️', xp: 25, exercises: [
+                        mcq('¿Qué imprime? (10 > 5 ? "Sí" : "No")', 'const r = 10 > 5 ? "Sí" : "No";', ['Sí', 'No', 'true', 'Error'], 0, 'El operador ternario evalúa condición ? siTrue : siFalse.'),
+                        fill('Termina un caso en switch:', 'case 1: console.log("Uno"); ', '', 'break;', 'clave', 'break evita seguir ejecutando los demás casos.'),
+                        blk('Usa operador ternario', ['ok', '?', '"Sí"', ':', '"No"'], ['ok', '?', '"Sí"', ':', '"No"'], 'cond ? valorSiTrue : valorSiFalse.'),
+                        dbg('Corrige el caso final del switch:', 'switch(x){ other: break; }', ['Usar default:', 'Usar else:', 'Quitar :', 'Nada'], 0, 'default captura cualquier caso no listado.')
+                    ]},
+                    { id: 'js-2-3', title: 'Lógicos &&, || y ??', icon: '🔗', xp: 25, exercises: [
+                        mcq('¿Qué devuelve null ?? "Defecto"?', 'const x = null ?? "Defecto";', ['null', '"Defecto"', 'false', 'Error'], 1, '?? devuelve el lado derecho solo si es null o undefined.'),
+                        fill('Combina con Y lógico:', 'if (a > 0 ', ' b > 0) {}', '&&', 'op', '&& exige que ambas condiciones sean verdaderas.'),
+                        blk('Usa O lógico para respaldo', ['const n =', 'nombre', '||', '"Invitado";'], ['const n =', 'nombre', '||', '"Invitado";'], '|| devuelve el primer valor truthy.'),
+                        dbg('Corrige el acceso seguro:', 'const c = user.dir.ciudad; // dir puede ser null', ['Usar optional chaining: user.dir?.ciudad', 'Usar user.dir!ciudad', 'Quitar .', 'Nada'], 0, '?. evita errores cuando un objeto intermedio es null.')
+                    ]},
+                    { id: 'js-2-4', title: 'Truthy y Falsy', icon: '🎭', xp: 30, exercises: [
+                        mcq('¿Cuál de estos valores es falsy en JS?', 'Boolean(valor)', ['"0"', '[]', '0', '{}'], 2, '0, "", null, undefined, NaN y false son falsy.'),
+                        fill('Convierte un valor a booleano explícito:', 'const b = ', '(valor);', 'Boolean', 'función', 'Boolean() o !! convierten a true/false.'),
+                        blk('Niega la condición activo', ['if (', '!', 'activo', ') {}'], ['if (', '!', 'activo', ') {}'], '! invierte un valor booleano.'),
+                        dbg('¿Por qué entra al if?', 'if ("false") console.log("Sí");', ['Cualquier string no vacío es truthy', 'Faltan {}', 'Usar ===', 'Nada'], 0, 'Solo el string vacío "" es falsy.')
+                    ]}
+                ]},
+                { title: 'Unidad 3: Bucles y Métodos de Arrays', desc: 'Itera y transforma colecciones', color: 'bg-kodoTeal', shadow: 'shadow-teal', lessons: [
+                    { id: 'js-3-1', title: 'Bucles for y while', icon: '🔁', xp: 25, exercises: [
+                        mcq('¿Cuántas veces corre for(let i=0; i<3; i++)?', 'for (let i = 0; i < 3; i++) {}', ['2', '3', '4', '0'], 1, 'i toma los valores 0, 1 y 2.'),
+                        fill('Condición para llegar hasta 4:', 'for (let i = 0; i ', ' 5; i++)', '<', 'op', 'Con i < 5 se detiene al llegar a 5.'),
+                        blk('Recorre valores de un array', ['for (const x', 'of', 'lista)', '{}'], ['for (const x', 'of', 'lista)', '{}'], 'for...of itera directamente sobre los valores.'),
+                        dbg('Evita bucle infinito:', 'let i = 0;\nwhile (i < 3) { console.log(i); }', ['Agregar i++; dentro del bloque', 'Usar const', 'Quitar ()', 'Nada'], 0, 'i debe incrementarse en cada vuelta.')
+                    ]},
+                    { id: 'js-3-2', title: 'push, pop y forEach', icon: '📋', xp: 30, exercises: [
+                        mcq('¿Qué método recorre cada elemento de un array?', 'nums._____(n => console.log(n));', ['each', 'forEach', 'loop', 'for'], 1, '.forEach() ejecuta una función por cada elemento.'),
+                        fill('Agrega "kiwi" al final:', 'frutas.', '("kiwi");', 'push', 'método', '.push() añade elementos al final de un array.'),
+                        blk('Elimina el último elemento', ['const u =', 'frutas.', 'pop();'], ['const u =', 'frutas.', 'pop();'], '.pop() quita y devuelve el último elemento.'),
+                        dbg('¿Qué devuelve forEach?', 'const r = [1,2].forEach(x => x*2);', ['undefined (no retorna nuevo array)', '[2, 4]', '2', 'Error'], 0, 'Usa .map() cuando necesites un nuevo array.')
+                    ]},
+                    { id: 'js-3-3', title: 'map() y filter()', icon: '🧪', xp: 35, exercises: [
+                        mcq('¿Qué método transforma cada elemento y crea un nuevo array?', '[1,2]._____(x => x * 2)', ['push', 'map', 'pop', 'shift'], 1, '.map() devuelve un nuevo array transformado.'),
+                        fill('Conserva solo mayores de 10:', 'nums.', '(n => n > 10)', 'filter', 'método', '.filter() selecciona elementos que cumplen la condición.'),
+                        blk('Duplica cada número', ['nums.', 'map(', 'n => n * 2', ')'], ['nums.', 'map(', 'n => n * 2', ')'], 'map aplica la función flecha a cada ítem.'),
+                        dbg('Corrige el filtro:', 'nums.filter(n => { n > 5; })', ['Falta return dentro de {}', 'Usar map', 'Quitar =>', 'Nada'], 0, 'Con llaves {}, debes escribir return explícitamente.')
+                    ]},
+                    { id: 'js-3-4', title: 'reduce() y find()', icon: '🎯', xp: 35, exercises: [
+                        mcq('¿Qué método devuelve el primer elemento que coincide?', 'users._____(u => u.id === 3)', ['filter', 'find', 'map', 'every'], 1, '.find() retorna el primer objeto coincidente.'),
+                        fill('Suma todos los valores con:', 'nums.', '((a, b) => a + b, 0)', 'reduce', 'método', '.reduce() acumula el array en un solo valor.'),
+                        blk('Comprueba si algún item es 0', ['nums.', 'some(', 'n => n === 0', ')'], ['nums.', 'some(', 'n => n === 0', ')'], '.some() devuelve true si al menos uno cumple.'),
+                        dbg('Corrige el valor inicial de reduce:', '[1,2,3].reduce((acc, n) => acc + n, )', ['Agregar 0 como valor inicial', 'Quitar acc', 'Usar find', 'Nada'], 0, 'Indicar el acumulador inicial evita errores con arrays vacíos.')
+                    ]}
+                ]},
+                { title: 'Unidad 4: Funciones, Closures y Callbacks', desc: 'Domina el corazón funcional de JS', color: 'bg-kodoPurple', shadow: 'shadow-purple', lessons: [
+                    { id: 'js-4-1', title: 'Funciones flecha', icon: '🏹', xp: 30, exercises: [
+                        blk('Crea una función flecha sumar', ['const sumar =', '(a, b)', '=>', 'a + b;'], ['const sumar =', '(a, b)', '=>', 'a + b;'], 'La sintaxis => define funciones flecha.'),
+                        mcq('¿Qué devuelve const doble = x => x * 2;?', 'doble(4)', ['4', '6', '8', 'undefined'], 2, 'Sin llaves, la función flecha tiene return implícito.'),
+                        fill('Parámetro con valor por defecto:', 'const f = (n ', ' "Ana") => n;', '=', 'op', '= asigna un valor si no se pasa argumento.'),
+                        dbg('¿Por qué devuelve undefined?', 'const f = x => { x * 2 };', ['Falta return o quitar las llaves {}', 'Usar function', 'Quitar =>', 'Nada'], 0, 'Con llaves {}, las arrow functions no retornan implícitamente.')
+                    ]},
+                    { id: 'js-4-2', title: 'Callbacks', icon: '📞', xp: 35, exercises: [
+                        mcq('¿Qué es un callback en JS?', 'ejecutar(miFuncion);', ['Un error', 'Función pasada como argumento', 'Una variable global', 'Un bucle'], 1, 'Permite ejecutar lógica después de otra tarea.'),
+                        fill('Ejecuta una función tras 1 segundo:', '', '(() => console.log("Ya"), 1000);', 'setTimeout', 'función', 'setTimeout recibe un callback y los milisegundos.'),
+                        blk('Pasa el callback al botón', ['btn.addEventListener("click",', 'callback', ');'], ['btn.addEventListener("click",', 'callback', ');'], 'Se pasa la referencia, sin ejecutarla con ().'),
+                        dbg('¿Por qué corre al instante?', 'setTimeout(saludar(), 1000);', ['Quitar () para pasar la función, no su resultado', 'Usar 1', 'Quitar ,', 'Nada'], 0, 'saludar() la invoca inmediatamente.')
+                    ]},
+                    { id: 'js-4-3', title: 'Closures y scope léxico', icon: '🎒', xp: 40, exercises: [
+                        mcq('¿Qué recuerda un closure?', 'function crear() { let c = 0; return () => ++c; }', ['Nada', 'Variables de su ámbito externo', 'Solo globals', 'Solo arrays'], 1, 'Un closure conserva acceso a las variables donde nació.'),
+                        fill('Declara la variable privada dentro:', 'function caja() {\n  ', ' secreto = 42;\n}', 'let', 'clave', 'Solo las funciones internas pueden leerla.'),
+                        blk('Retorna la función interna', ['return', 'function()', '{ return n; }'], ['return', 'function()', '{ return n; }'], 'Devolver una función crea el cierre léxico.'),
+                        dbg('Corrige el uso de var en bucle con setTimeout:', 'for (var i=0;i<3;i++) setTimeout(()=>console.log(i), 10);', ['Cambiar var por let para tener scope por iteración', 'Usar const', 'Quitar =>', 'Nada'], 0, 'let crea un enlace nuevo en cada vuelta.')
+                    ]},
+                    { id: 'js-4-4', title: 'Rest y Spread (...)', icon: '✨', xp: 35, exercises: [
+                        mcq('¿Qué hace [...a, ...b]?', 'Combina dos arrays', ['Los resta', 'Los concatena en uno nuevo', 'Los ordena', 'Error'], 1, 'El operador spread expande los elementos.'),
+                        fill('Agrupa argumentos restantes:', 'function sum(', 'nums) {}', '...', 'op', 'Rest (...) recoge todos los argumentos en un array.'),
+                        blk('Clona el objeto user', ['const copia =', '{', '...user', '};'], ['const copia =', '{', '...user', '};'], '{ ...obj } crea una copia superficial.'),
+                        dbg('¿Por qué muta el original?', 'const b = a; b.push(4);', ['Usar const b = [...a] para clonar', 'Usar let', 'Usar pop()', 'Nada'], 0, 'Asignar arrays solo copia la referencia.')
+                    ]}
+                ]},
+                { title: 'Unidad 5: Objetos, Desestructuración y JSON', desc: 'Estructura datos como un profesional', color: 'bg-kodoCoral', shadow: 'shadow-coral', lessons: [
+                    { id: 'js-5-1', title: 'Objetos literales', icon: '🗂️', xp: 35, exercises: [
+                        mcq('¿Cómo accedes a edad?', 'const user = { nombre: "Leo", edad: 25 };', ['user.edad', 'user(edad)', 'user->edad', 'get(edad)'], 0, 'Puedes usar notación de punto (user.edad).'),
+                        fill('Obtiene todas las claves de un objeto:', 'Object.', '(user)', 'keys', 'método', 'Object.keys() devuelve un array con los nombres.'),
+                        blk('Obtiene los valores del objeto', ['Object.', 'values(', 'user', ')'], ['Object.', 'values(', 'user', ')'], 'Object.values() extrae todos los valores.'),
+                        dbg('Corrige la clave dinámica:', 'const k = "edad";\nconsole.log(user.k);', ['Usar corchetes: user[k]', 'Usar user(k)', 'Quitar const', 'Nada'], 0, 'El punto busca literalmente una propiedad llamada "k".')
+                    ]},
+                    { id: 'js-5-2', title: 'Desestructuración', icon: '📦', xp: 35, exercises: [
+                        blk('Extrae nombre del objeto user', ['const', '{ nombre }', '=', 'user;', '[]'], ['const', '{ nombre }', '=', 'user;'], 'Las llaves {} desestructuran propiedades de un objeto.'),
+                        fill('Extrae el primer item del array:', 'const ', ' = colores;', '[primero]', 'sintaxis', 'Los corchetes [] desestructuran arrays por posición.'),
+                        mcq('¿Cómo renombras una propiedad al desestructurar?', 'const { nombre: n } = user;', ['nombre se guarda en n', 'Da error', 'Crea un array', 'Elimina nombre'], 0, 'propiedad: nuevoNombre crea un alias.'),
+                        dbg('Corrige la desestructuración:', 'const [nombre] = { nombre: "Ana" };', ['Usar llaves {} para objetos', 'Quitar const', 'Usar ()', 'Nada'], 0, 'Los corchetes [] son solo para iterables/arrays.')
+                    ]},
+                    { id: 'js-5-3', title: 'JSON stringify y parse', icon: '🔄', xp: 35, exercises: [
+                        fill('Convierte objeto a texto JSON:', 'JSON.', '(user)', 'stringify', 'método', 'JSON.stringify() serializa un objeto a string.'),
+                        mcq('¿Qué convierte texto JSON a objeto JS?', 'JSON._____(texto)', ['loads', 'parse', 'decode', 'object'], 1, 'JSON.parse() reconstruye el objeto o array.'),
+                        blk('Convierte string a objeto', ['const obj =', 'JSON.parse(', 'raw', ');'], ['const obj =', 'JSON.parse(', 'raw', ');'], 'Recuerda validar con try/catch al parsear.'),
+                        dbg('Corrige el JSON inválido:', "{ nombre: 'Ana' }", ['Usar comillas dobles en claves y strings', 'Quitar llaves', 'Usar ;', 'Nada'], 0, 'El estándar JSON exige comillas dobles.')
+                    ]},
+                    { id: 'js-5-4', title: 'Map y Set en JS', icon: '🧭', xp: 40, exercises: [
+                        mcq('¿Qué elimina duplicados de un array?', 'const u = [...new _____(arr)];', ['Map', 'Set', 'Object', 'List'], 1, 'Set almacena solo valores únicos.'),
+                        fill('Agrega un elemento al Set:', 's.', '("uno");', 'add', 'método', 'add() inserta en un Set.'),
+                        blk('Guarda par en un Map', ['mapa.', 'set("id",', '1);'], ['mapa.', 'set("id",', '1);'], 'Map usa .set(clave, valor) y .get(clave).'),
+                        dbg('Corrige la consulta al Set:', 's.includes("uno")', ['Usar s.has("uno")', 'Usar s.get()', 'Quitar ()', 'Nada'], 0, 'Set y Map usan .has(), no .includes().')
+                    ]}
+                ]},
+                { title: 'Unidad 6: Manipulación del DOM y Eventos', desc: 'Haz páginas web interactivas', color: 'bg-kodoPrimary', shadow: 'shadow-primary', lessons: [
+                    { id: 'js-6-1', title: 'Seleccionar el DOM', icon: '🎯', xp: 35, exercises: [
+                        mcq('¿Qué método selecciona el primer elemento por selector CSS?', 'document._____("#btn")', ['getBy', 'querySelector', 'find', 'select'], 1, 'querySelector() acepta cualquier selector CSS.'),
+                        fill('Selecciona por ID:', 'document.', '("titulo")', 'getElementById', 'método', 'getElementById busca directamente por id.'),
+                        blk('Selecciona todos los botones', ['document.', 'querySelectorAll(', '"button"', ')'], ['document.', 'querySelectorAll(', '"button"', ')'], 'Devuelve una NodeList con todas las coincidencias.'),
+                        dbg('Corrige el selector de clase:', 'document.querySelector("card")', ['Falta el punto: ".card"', 'Usar #card', 'Quitar ""', 'Nada'], 0, 'Sin punto busca una etiqueta <card>.')
+                    ]},
+                    { id: 'js-6-2', title: 'Eventos click e input', icon: '🖱️', xp: 35, exercises: [
+                        blk('Escucha el clic en un botón', ['btn.', 'addEventListener', '("click",', 'fn);', 'onClick'], ['btn.', 'addEventListener', '("click",', 'fn);'], 'addEventListener registra eventos en el DOM.'),
+                        mcq('¿Cuál es el nombre del evento de clic?', 'btn.addEventListener("_____", fn)', ['press', 'tap', 'click', 'push'], 2, 'El evento estándar es "click".'),
+                        fill('Evita que un formulario recargue la página:', 'e.', '();', 'preventDefault', 'método', 'preventDefault() cancela el comportamiento por defecto.'),
+                        dbg('Corrige el evento de envío:', 'form.addEventListener("click", fn)', ['Usar "submit" en formularios', 'Usar "press"', 'Quitar fn', 'Nada'], 0, 'Los formularios disparan "submit".')
+                    ]},
+                    { id: 'js-6-3', title: 'Estilos y clases dinámicas', icon: '🎨', xp: 40, exercises: [
+                        mcq('¿Qué propiedad cambia el texto visible de un elemento?', 'el._____ = contador;', ['textContent', 'valueText', 'label', 'content'], 0, 'textContent actualiza de forma segura el texto de un nodo.'),
+                        fill('Alterna una clase CSS:', 'el.classList.', '("activo");', 'toggle', 'método', 'toggle agrega la clase si falta o la quita si existe.'),
+                        blk('Agrega la clase hidden', ['box.classList.', 'add(', '"hidden"', ');'], ['box.classList.', 'add(', '"hidden"', ');'], 'classList permite add, remove y toggle.'),
+                        dbg('Corrige el cambio de color:', 'el.style.background-color = "red";', ['Usar camelCase: backgroundColor', 'Quitar style', 'Usar :', 'Nada'], 0, 'En JS las propiedades CSS usan camelCase.')
+                    ]},
+                    { id: 'js-6-4', title: 'Crear elementos y localStorage', icon: '💾', xp: 40, exercises: [
+                        mcq('¿Qué crea un nuevo nodo HTML?', 'const li = document._____("li");', ['newElement', 'createElement', 'makeNode', 'build'], 1, 'createElement() crea un elemento en memoria.'),
+                        fill('Guarda un dato en el navegador:', 'localStorage.', '("tema", "oscuro");', 'setItem', 'método', 'setItem almacena pares clave-valor persistentes.'),
+                        blk('Añade un hijo al contenedor', ['lista.', 'appendChild(', 'li', ');'], ['lista.', 'appendChild(', 'li', ');'], 'appendChild inserta el nodo en el DOM.'),
+                        dbg('¿Por qué se guardó "[object Object]"?', 'localStorage.setItem("u", user);', ['Usar JSON.stringify(user)', 'Usar getItem', 'Usar let', 'Nada'], 0, 'localStorage solo almacena strings.')
+                    ]}
+                ]},
+                { title: 'Unidad 7: Programación Asíncrona', desc: 'Promesas, async/await y APIs', color: 'bg-kodoTeal', shadow: 'shadow-teal', lessons: [
+                    { id: 'js-7-1', title: 'Promesas y .then()', icon: '🤝', xp: 40, exercises: [
+                        mcq('¿Cuáles son los 3 estados de una Promesa?', 'new Promise(...)', ['start, run, stop', 'pending, fulfilled, rejected', 'open, close, err', 'wait, ok, fail'], 1, 'Una promesa inicia pending y se resuelve o rechaza.'),
+                        fill('Maneja el éxito de una promesa:', 'promesa.', '(res => console.log(res));', 'then', 'método', '.then() recibe el valor resuelto.'),
+                        blk('Captura errores en la cadena', ['promesa.', 'catch(', 'err => console.error(err)', ');'], ['promesa.', 'catch(', 'err => console.error(err)', ');'], '.catch() evita rechazos no manejados.'),
+                        dbg('Corrige la promesa:', 'new Promise((ok) => { return 5; })', ['Llamar ok(5) para resolver', 'Usar throw', 'Quitar new', 'Nada'], 0, 'Debes invocar resolve(valor) en vez de return.')
+                    ]},
+                    { id: 'js-7-2', title: 'Async / Await', icon: '⏱️', xp: 40, exercises: [
+                        mcq('¿Qué palabra pausa dentro de una función async?', 'const res = _____ fetch(url);', ['wait', 'await', 'pause', 'hold'], 1, 'await espera a que la promesa se resuelva.'),
+                        fill('Marca la función como asíncrona:', '', ' function cargar() {}', 'async', 'clave', 'Solo dentro de funciones async puedes usar await.'),
+                        blk('Maneja errores con try/catch', ['try {', 'const d = await fn();', '} catch (e) {}'], ['try {', 'const d = await fn();', '} catch (e) {}'], 'try/catch captura promesas rechazadas con await.'),
+                        dbg('Corrige el await:', 'function leer() { await fetch(url); }', ['Agregar async antes de function', 'Quitar await', 'Usar .catch', 'Nada'], 0, 'await solo es válido dentro de funciones async.')
+                    ]},
+                    { id: 'js-7-3', title: 'Fetch API y JSON', icon: '🌐', xp: 45, exercises: [
+                        mcq('¿Qué método convierte la respuesta de fetch a objeto?', 'const data = await res._____();', ['parse', 'json', 'toObj', 'text'], 1, 'res.json() devuelve una promesa con el objeto.'),
+                        fill('Verifica si la respuesta HTTP fue exitosa:', 'if (!res.', ') throw new Error("Error");', 'ok', 'propiedad', 'res.ok es true para códigos 200-299.'),
+                        blk('Realiza una petición GET', ['const res =', 'await', 'fetch(url);'], ['const res =', 'await', 'fetch(url);'], 'fetch realiza solicitudes HTTP devolviendo una promesa.'),
+                        dbg('¿Por qué data es una Promesa?', 'const data = res.json();', ['Falta await delante de res.json()', 'Usar JSON.parse', 'Quitar ()', 'Nada'], 0, 'res.json() también es asíncrono.')
+                    ]},
+                    { id: 'js-7-4', title: 'Promise.all y concurrencia', icon: '⚡', xp: 45, exercises: [
+                        mcq('¿Qué ejecuta varias promesas en paralelo?', 'await Promise._____([p1, p2]);', ['run', 'all', 'sync', 'map'], 1, 'Promise.all espera a que todas se resuelvan.'),
+                        fill('Ejecuta todas aunque alguna falle:', 'Promise.', '([p1, p2])', 'allSettled', 'método', 'allSettled informa el estado individual de cada promesa.'),
+                        blk('Desestructura respuestas paralelas', ['const [a, b] =', 'await Promise.all([p1, p2]);'], ['const [a, b] =', 'await Promise.all([p1, p2]);'], 'El orden de resultados coincide con el array enviado.'),
+                        dbg('Corrige el argumento de Promise.all:', 'Promise.all(p1, p2)', ['Pasar un array: Promise.all([p1, p2])', 'Quitar Promise', 'Usar {}', 'Nada'], 0, 'Promise.all espera un único iterable (array).')
+                    ]}
+                ]},
+                { title: 'Unidad 8: POO Moderna, Módulos y Buenas Prácticas', desc: 'Arquitectura limpia en JavaScript', color: 'bg-kodoPurple', shadow: 'shadow-purple', lessons: [
+                    { id: 'js-8-1', title: 'Clases y constructor', icon: '🏛️', xp: 45, exercises: [
+                        blk('Define la clase Cuenta', ['class', 'Cuenta', '{', '}'], ['class', 'Cuenta', '{', '}'], 'class organiza datos y comportamiento.'),
+                        fill('Método que inicializa instancias:', '', '(nombre) { this.nombre = nombre; }', 'constructor', 'método', 'constructor corre al usar new Clase().'),
+                        mcq('¿Qué palabra crea una instancia de clase?', 'const c = _____ Cuenta();', ['create', 'new', 'make', 'init'], 1, 'new reserva e inicializa el objeto.'),
+                        dbg('Corrige el método:', 'constructor() { nombre = "Ana"; }', ['Usar this.nombre = "Ana";', 'Usar self.nombre', 'Quitar {}', 'Nada'], 0, 'En JS se usa this para referenciar la instancia.')
+                    ]},
+                    { id: 'js-8-2', title: 'Herencia con extends', icon: '🧬', xp: 45, exercises: [
+                        mcq('¿Qué palabra hereda de otra clase en JS?', 'class Admin _____ User {}', ['inherits', 'extends', 'super', 'from'], 1, 'extends establece la relación de herencia.'),
+                        fill('Llama al constructor padre:', '', '(nombre);', 'super', 'función', 'super() debe llamarse antes de usar this.'),
+                        blk('Extiende la clase Base', ['class Hija', 'extends', 'Base', '{}'], ['class Hija', 'extends', 'Base', '{}'], 'Permite reutilizar métodos del padre.'),
+                        dbg('¿Por qué da ReferenceError?', 'constructor(){ this.x = 1; super(); }', ['Llamar super() antes de usar this', 'Quitar super()', 'Usar self', 'Nada'], 0, 'this no existe hasta que super() se ejecuta.')
+                    ]},
+                    { id: 'js-8-3', title: 'Módulos ES import/export', icon: '📦', xp: 45, exercises: [
+                        blk('Exporta una función nombrada', ['export', 'function', 'sumar(a, b) {}'], ['export', 'function', 'sumar(a, b) {}'], 'export expone utilidades a otros archivos.'),
+                        fill('Importa el módulo desde archivo local:', 'import { sumar } ', ' "./math.js";', 'from', 'clave', 'from indica la ruta relativa del módulo.'),
+                        mcq('¿Cuántos export default puede tener un archivo?', 'export default App;', ['Ilimitados', 'Solo 1', '2', 'Ninguno'], 1, 'Cada módulo admite una única exportación por defecto.'),
+                        dbg('Corrige la importación default:', 'import { App } from "./App.js"; // export default App', ['Quitar llaves: import App from "./App.js"', 'Usar require', 'Quitar .js', 'Nada'], 0, 'Las exportaciones por defecto se importan sin llaves.')
+                    ]},
+                    { id: 'js-8-4', title: 'Clean Code y try/catch', icon: '✨', xp: 50, exercises: [
+                        mcq('¿Qué principio evita repetir la misma lógica?', 'Don\'t Repeat Yourself', ['DRY', 'MVC', 'SQL', 'DOM'], 0, 'DRY fomenta funciones pequeñas y reutilizables.'),
+                        fill('Lanza un error explícito:', '', ' new Error("Dato inválido");', 'throw', 'clave', 'throw interrumpe la ejecución enviando el error al catch.'),
+                        blk('Ejecuta limpieza siempre al final', ['finally', '{', 'cerrar();', '}'], ['finally', '{', 'cerrar();', '}'], 'finally corre sin importar si hubo error o no.'),
+                        dbg('Mejora el nombre de variable:', 'let d = 86400; // segundos en un día', ['Usar const SEGUNDOS_POR_DIA = 86400', 'Usar var d', 'Usar let a', 'Nada'], 0, 'Nombres descriptivos hacen el código autoexplicativo.')
+                    ]}
+                ]}
+            ],
+
+            sql: [
+                { title: 'Unidad 1: Fundamentos y SELECT', desc: 'Extrae columnas y comprende tablas', color: 'bg-kodoTeal', shadow: 'shadow-teal', lessons: [
+                    { id: 'sql-1-1', title: 'SELECT y columnas', icon: '🔍', xp: 20, exercises: [
+                        mcq('¿Qué símbolo selecciona TODAS las columnas?', 'SELECT ___ FROM usuarios;', ['ALL', '*', '%', '#'], 1, 'El asterisco (*) selecciona todas las columnas.'),
+                        blk('Obtén todos los usuarios', ['SELECT', '*', 'FROM', 'usuarios;', 'GET', 'WHERE'], ['SELECT', '*', 'FROM', 'usuarios;'], 'SELECT * FROM tabla; devuelve todos los registros.'),
+                        fill('Palabra que indica la tabla:', 'SELECT nombre ', ' usuarios;', 'FROM', 'clave', 'FROM especifica el origen de los datos.'),
+                        dbg('Corrige la consulta:', 'GET nombre FROM usuarios;', ['Cambiar GET por SELECT', 'Quitar ;', 'Usar *', 'Nada'], 0, 'En SQL se lee con SELECT.')
+                    ]},
+                    { id: 'sql-1-2', title: 'Tipos de datos SQL', icon: '🧬', xp: 20, exercises: [
+                        mcq('¿Qué tipo guarda texto de longitud variable?', 'nombre _____(100)', ['INT', 'VARCHAR', 'BOOL', 'DATE'], 1, 'VARCHAR almacena cadenas de hasta N caracteres.'),
+                        fill('Tipo para fechas sin hora:', 'fecha_nac ', ';', 'DATE', 'tipo', 'DATE guarda año, mes y día.'),
+                        blk('Selecciona id y precio', ['SELECT', 'id, precio', 'FROM', 'productos;'], ['SELECT', 'id, precio', 'FROM', 'productos;'], 'Separa las columnas por comas.'),
+                        dbg('Corrige la coma extra:', 'SELECT nombre, FROM usuarios;', ['Quitar la coma antes de FROM', 'Añadir *', 'Quitar ;', 'Nada'], 0, 'No debe haber coma tras la última columna.')
+                    ]},
+                    { id: 'sql-1-3', title: 'Literales y expresiones', icon: '🧮', xp: 20, exercises: [
+                        mcq('¿Qué comillas se recomiendan para texto en SQL estándar?', "ciudad = 'Madrid'", ['Dobles "', 'Simples \'', 'Backticks `', 'Ninguna'], 1, 'SQL usa comillas simples para cadenas.'),
+                        fill('Calcula precio con IVA 10%:', 'SELECT precio ', ' 1.1 FROM productos;', '*', 'op', 'Puedes realizar operaciones aritméticas en SELECT.'),
+                        blk('Consulta una expresión simple', ['SELECT', '10 + 5', 'AS', 'suma;'], ['SELECT', '10 + 5', 'AS', 'suma;'], 'No siempre hace falta FROM para probar cálculos.'),
+                        dbg('Corrige el texto:', 'SELECT nombre FROM usuarios WHERE ciudad = Madrid;', ['Poner comillas simples: \'Madrid\'', 'Usar ==', 'Quitar WHERE', 'Nada'], 0, 'Sin comillas SQL cree que Madrid es una columna.')
+                    ]},
+                    { id: 'sql-1-4', title: 'Valores NULL', icon: '∅', xp: 25, exercises: [
+                        mcq('¿Cómo verificas si una columna es NULL?', 'WHERE telefono _____ NULL', ['=', 'IS', '==', 'EQ'], 1, 'NULL no se compara con =, sino con IS / IS NOT.'),
+                        fill('Filtra correos que NO son nulos:', 'WHERE correo IS ', ' NULL;', 'NOT', 'clave', 'IS NOT NULL selecciona registros con valor.'),
+                        blk('Reemplaza NULL por 0', ['COALESCE(', 'descuento,', '0', ')'], ['COALESCE(', 'descuento,', '0', ')'], 'COALESCE devuelve el primer valor no nulo.'),
+                        dbg('Corrige la comparación con NULL:', 'WHERE edad = NULL;', ['Usar WHERE edad IS NULL;', 'Usar ==', 'Quitar ;', 'Nada'], 0, 'La igualdad = NULL nunca devuelve verdadero.')
+                    ]}
+                ]},
+                { title: 'Unidad 2: Filtrado (WHERE, LIKE, IN, BETWEEN)', desc: 'Encuentra exactamente lo que buscas', color: 'bg-kodoPrimary', shadow: 'shadow-primary', lessons: [
+                    { id: 'sql-2-1', title: 'WHERE y comparadores', icon: '🧹', xp: 25, exercises: [
+                        mcq('¿Qué cláusula filtra filas?', 'SELECT * FROM usuarios _____ edad >= 18;', ['FILTER', 'IF', 'WHERE', 'WHEN'], 2, 'WHERE filtra los resultados según una condición.'),
+                        fill('Filtra por ciudad Madrid:', 'SELECT * FROM usuarios ', " ciudad = 'Madrid';", 'WHERE', 'clave', 'WHERE indica la condición de búsqueda.'),
+                        blk('Filtra precios menores o iguales a 50', ['WHERE', 'precio', '<=', '50;'], ['WHERE', 'precio', '<=', '50;'], 'Usa operadores =, !=, <, <=, >, >=.'),
+                        dbg('Corrige AND/OR:', 'WHERE edad > 20 && ciudad = \'Madrid\'', ['En SQL se usa AND, no &&', 'Usar ||', 'Quitar ;', 'Nada'], 0, 'SQL emplea palabras clave AND, OR y NOT.')
+                    ]},
+                    { id: 'sql-2-2', title: 'LIKE y comodines', icon: '🔎', xp: 25, exercises: [
+                        mcq('¿Qué comodín representa 0 o más caracteres?', "WHERE nombre LIKE 'A_____'", ['*', '%', '?', '#'], 1, '% coincide con cualquier secuencia de caracteres.'),
+                        fill('Filtra nombres que empiezan con M:', "WHERE nombre ", " 'M%';", 'LIKE', 'clave', 'LIKE permite búsqueda por patrón.'),
+                        blk('Busca correos de gmail', ['WHERE correo', 'LIKE', "'%@gmail.com';"], ['WHERE correo', 'LIKE', "'%@gmail.com';"], '% delante busca cualquier texto previo.'),
+                        dbg('Corrige el comodín:', "WHERE nombre LIKE 'A*';", ['Cambiar * por %', 'Usar =', 'Quitar comillas', 'Nada'], 0, 'En SQL el comodín es %, no *. ')
+                    ]},
+                    { id: 'sql-2-3', title: 'IN y NOT IN', icon: '📋', xp: 25, exercises: [
+                        blk('Filtra usuarios de Madrid o Bogotá', ['WHERE ciudad', 'IN', "('Madrid', 'Bogotá');"], ['WHERE ciudad', 'IN', "('Madrid', 'Bogotá');"], 'IN reemplaza múltiples condiciones OR.'),
+                        fill('Excluye una lista de IDs:', 'WHERE id ', ' IN (1, 2);', 'NOT', 'clave', 'NOT IN descarta los valores listados.'),
+                        mcq('¿Qué ventaja ofrece IN?', "ciudad IN ('A', 'B', 'C')", ['Es más legible que varios OR', 'Borra duplicados', 'Ordena', 'Crea índices'], 0, 'Simplifica listas de valores permitidos.'),
+                        dbg('Corrige los paréntesis de IN:', "WHERE id IN 1, 2, 3;", ['Envolver la lista en ()', 'Usar []', 'Usar {}', 'Nada'], 0, 'IN requiere paréntesis alrededor de los valores.')
+                    ]},
+                    { id: 'sql-2-4', title: 'BETWEEN rangos', icon: '↔️', xp: 30, exercises: [
+                        mcq('¿BETWEEN incluye los valores extremos?', 'WHERE precio BETWEEN 10 AND 50', ['Sí, ambos', 'No', 'Solo 10', 'Solo 50'], 0, 'BETWEEN es inclusivo (>= 10 y <= 50).'),
+                        fill('Filtra edades entre 18 y 30:', 'WHERE edad ', ' 18 AND 30;', 'BETWEEN', 'clave', 'BETWEEN se combina siempre con AND.'),
+                        blk('Filtra ventas en rango', ['WHERE total', 'BETWEEN', '20', 'AND', '100;'], ['WHERE total', 'BETWEEN', '20', 'AND', '100;'], 'El menor valor debe ir primero.'),
+                        dbg('Corrige el separador:', 'WHERE edad BETWEEN 18, 30;', ['Usar AND en lugar de coma', 'Usar TO', 'Usar -', 'Nada'], 0, 'La sintaxis es BETWEEN x AND y.')
+                    ]}
+                ]},
+                { title: 'Unidad 3: Ordenamiento, Alias y DISTINCT', desc: 'Presenta resultados claros y limpios', color: 'bg-kodoCoral', shadow: 'shadow-coral', lessons: [
+                    { id: 'sql-3-1', title: 'ORDER BY ASC/DESC', icon: '📊', xp: 25, exercises: [
+                        mcq('¿Qué palabra ordena de mayor a menor?', 'ORDER BY precio _____;', ['UP', 'DESC', 'HIGH', 'MAX'], 1, 'DESC ordena de forma descendente.'),
+                        fill('Ordena alfabéticamente de A a Z:', 'ORDER BY nombre ', ';', 'ASC', 'clave', 'ASC (ascendente) es el orden por defecto.'),
+                        blk('Ordena por ciudad y luego edad', ['ORDER BY', 'ciudad ASC,', 'edad DESC;'], ['ORDER BY', 'ciudad ASC,', 'edad DESC;'], 'Puedes ordenar por múltiples columnas.'),
+                        dbg('Corrige el orden de cláusulas:', 'SELECT * FROM productos ORDER BY precio WHERE precio > 10;', ['WHERE debe ir antes de ORDER BY', 'Quitar ;', 'Usar LIMIT', 'Nada'], 0, 'Primero filtras (WHERE), luego ordenas (ORDER BY).')
+                    ]},
+                    { id: 'sql-3-2', title: 'LIMIT y OFFSET', icon: '✂️', xp: 25, exercises: [
+                        fill('Limita el resultado a 5 filas:', 'SELECT * FROM productos ', ' 5;', 'LIMIT', 'clave', 'LIMIT restringe el número de filas devueltas.'),
+                        mcq('¿Para qué sirve OFFSET 10?', 'LIMIT 5 OFFSET 10', ['Ordenar 10', 'Saltar las primeras 10 filas', 'Filtrar id=10', 'Borrar 10'], 1, 'Útil para implementar paginación.'),
+                        blk('Obtén los 3 más caros', ['ORDER BY precio DESC', 'LIMIT', '3;'], ['ORDER BY precio DESC', 'LIMIT', '3;'], 'Combina ORDER BY DESC con LIMIT.'),
+                        dbg('Corrige la posición de LIMIT:', 'SELECT * LIMIT 5 FROM usuarios;', ['LIMIT va al final de la consulta', 'Quitar FROM', 'Usar TOP', 'Nada'], 0, 'LIMIT siempre se ubica al cierre de SELECT.')
+                    ]},
+                    { id: 'sql-3-3', title: 'Alias AS', icon: '🏷️', xp: 25, exercises: [
+                        fill('Asigna un alias a la columna:', 'SELECT nombre ', ' cliente FROM usuarios;', 'AS', 'clave', 'AS renombra columnas temporalmente en el resultado.'),
+                        blk('Usa alias para la tabla usuarios', ['FROM usuarios', 'AS', 'u;'], ['FROM usuarios', 'AS', 'u;'], 'Los alias cortos simplifican JOINs.'),
+                        mcq('¿Cuándo usar comillas en un alias?', 'AS "Precio Total"', ['Cuando tiene espacios', 'Siempre', 'Nunca', 'Solo con números'], 0, 'Los espacios exigen comillas dobles.'),
+                        dbg('Corrige el alias con espacio:', 'SELECT nombre AS Nombre Completo FROM usuarios;', ['Poner comillas: AS "Nombre Completo"', 'Quitar AS', 'Usar ;', 'Nada'], 0, 'Sin comillas produce error de sintaxis.')
+                    ]},
+                    { id: 'sql-3-4', title: 'DISTINCT', icon: '✨', xp: 30, exercises: [
+                        mcq('¿Qué palabra elimina duplicados?', 'SELECT _____ ciudad FROM usuarios;', ['UNIQUE', 'DISTINCT', 'ONLY', 'SINGLE'], 1, 'DISTINCT devuelve únicamente valores distintos.'),
+                        fill('Cuenta ciudades únicas:', 'SELECT COUNT(', ' ciudad) FROM usuarios;', 'DISTINCT', 'clave', 'COUNT(DISTINCT col) cuenta valores únicos.'),
+                        blk('Lista categorías sin repetir', ['SELECT', 'DISTINCT', 'categoria', 'FROM productos;'], ['SELECT', 'DISTINCT', 'categoria', 'FROM productos;'], 'DISTINCT va justo después de SELECT.'),
+                        dbg('Corrige la ubicación:', 'SELECT ciudad DISTINCT FROM usuarios;', ['Mover DISTINCT antes de ciudad', 'Quitar FROM', 'Usar UNIQUE', 'Nada'], 0, 'La sintaxis es SELECT DISTINCT columna.')
+                    ]}
+                ]},
+                { title: 'Unidad 4: Agregación, GROUP BY y HAVING', desc: 'Resume datos como un analista', color: 'bg-kodoPurple', shadow: 'shadow-purple', lessons: [
+                    { id: 'sql-4-1', title: 'COUNT y SUM', icon: '🧮', xp: 30, exercises: [
+                        blk('Cuenta todos los usuarios', ['SELECT', 'COUNT(*)', 'FROM', 'usuarios;', 'SUM(*)'], ['SELECT', 'COUNT(*)', 'FROM', 'usuarios;'], 'COUNT(*) cuenta el total de filas.'),
+                        fill('Suma los totales de ventas:', 'SELECT ', '(total) FROM ventas;', 'SUM', 'función', 'SUM() suma valores numéricos.'),
+                        mcq('¿Qué diferencia hay entre COUNT(*) y COUNT(col)?', 'Filas con NULL', ['COUNT(col) ignora NULL', 'Son idénticos', 'COUNT(*) ignora 0', 'Error'], 0, 'COUNT(columna) solo cuenta valores no nulos.'),
+                        dbg('Corrige la suma:', 'SELECT SUM(nombre) FROM usuarios;', ['SUM solo aplica a columnas numéricas', 'Usar AVG', 'Quitar FROM', 'Nada'], 0, 'No puedes sumar texto.')
+                    ]},
+                    { id: 'sql-4-2', title: 'AVG, MIN y MAX', icon: '📈', xp: 30, exercises: [
+                        mcq('¿Qué función calcula el promedio?', 'SELECT _____(precio) FROM productos;', ['MED', 'AVG', 'MEAN', 'MID'], 1, 'AVG() calcula la media aritmética.'),
+                        fill('Encuentra el precio más alto:', 'SELECT ', '(precio) FROM productos;', 'MAX', 'función', 'MAX() devuelve el valor máximo.'),
+                        blk('Calcula el menor precio', ['SELECT', 'MIN(precio)', 'FROM', 'productos;'], ['SELECT', 'MIN(precio)', 'FROM', 'productos;'], 'MIN() funciona con números y fechas.'),
+                        dbg('Corrige el alias de promedio:', 'SELECT AVERAGE(edad) FROM usuarios;', ['Usar AVG(edad)', 'Usar MEAN()', 'Quitar ()', 'Nada'], 0, 'En SQL el promedio es AVG.')
+                    ]},
+                    { id: 'sql-4-3', title: 'GROUP BY', icon: '🧺', xp: 35, exercises: [
+                        mcq('¿Qué cláusula agrupa filas por categoría?', 'SELECT categoria, COUNT(*) FROM productos _____ categoria;', ['ORDER BY', 'GROUP BY', 'SORT BY', 'JOIN'], 1, 'GROUP BY agrupa resultados para aplicar agregaciones.'),
+                        fill('Agrupa usuarios por ciudad:', 'SELECT ciudad, COUNT(*) FROM usuarios ', ' ciudad;', 'GROUP BY', 'cláusula', 'GROUP BY reúne filas con el mismo valor.'),
+                        blk('Suma ventas por usuario', ['SELECT usuario, SUM(total)', 'FROM ventas', 'GROUP BY usuario;'], ['SELECT usuario, SUM(total)', 'FROM ventas', 'GROUP BY usuario;'], 'Toda columna no agregada debe estar en GROUP BY.'),
+                        dbg('Corrige el error de agregación:', 'SELECT ciudad, nombre, COUNT(*) FROM usuarios GROUP BY ciudad;', ['Incluir nombre en GROUP BY o quitarlo', 'Usar WHERE', 'Quitar COUNT', 'Nada'], 0, 'SQL no sabe qué nombre mostrar por cada grupo.')
+                    ]},
+                    { id: 'sql-4-4', title: 'HAVING', icon: '🎯', xp: 35, exercises: [
+                        mcq('¿Qué filtra grupos creados con GROUP BY?', 'GROUP BY ciudad _____ COUNT(*) > 1;', ['WHERE', 'HAVING', 'IF', 'LIMIT'], 1, 'HAVING filtra grupos; WHERE filtra filas individuales.'),
+                        fill('Filtra grupos con total > 100:', 'GROUP BY usuario ', ' SUM(total) > 100;', 'HAVING', 'clave', 'HAVING se coloca después de GROUP BY.'),
+                        blk('Ciudades con al menos 2 usuarios', ['GROUP BY ciudad', 'HAVING', 'COUNT(*) >= 2;'], ['GROUP BY ciudad', 'HAVING', 'COUNT(*) >= 2;'], 'Puedes usar COUNT, SUM o AVG dentro de HAVING.'),
+                        dbg('Corrige el filtro de agregación:', 'SELECT usuario FROM ventas WHERE SUM(total) > 50 GROUP BY usuario;', ['Mover SUM(total) > 50 a HAVING', 'Quitar GROUP BY', 'Usar AVG', 'Nada'], 0, 'WHERE no admite funciones de agregación.')
+                    ]}
+                ]},
+                { title: 'Unidad 5: Relaciones y JOINs', desc: 'Conecta tablas normalizadas', color: 'bg-kodoTeal', shadow: 'shadow-teal', lessons: [
+                    { id: 'sql-5-1', title: 'INNER JOIN', icon: '🔗', xp: 35, exercises: [
+                        mcq('¿Qué JOIN devuelve solo coincidencias en ambas tablas?', 'SELECT * FROM ventas _____ usuarios ON ...', ['LEFT JOIN', 'INNER JOIN', 'CROSS', 'MERGE'], 1, 'INNER JOIN retorna filas con coincidencia en ambas tablas.'),
+                        fill('Palabra que define la condición de unión:', 'INNER JOIN usuarios ', ' ventas.usuario = usuarios.nombre', 'ON', 'clave', 'ON especifica las columnas que enlazan ambas tablas.'),
+                        blk('Une ventas con usuarios', ['FROM ventas', 'INNER JOIN usuarios', 'ON ventas.usuario = usuarios.nombre;'], ['FROM ventas', 'INNER JOIN usuarios', 'ON ventas.usuario = usuarios.nombre;'], 'Siempre especifica la clave de unión en ON.'),
+                        dbg('Corrige la ambigüedad:', 'SELECT id FROM usuarios INNER JOIN ventas ON usuarios.id = ventas.uid;', ['Calificar la tabla: usuarios.id', 'Quitar ON', 'Usar *', 'Nada'], 0, 'Si ambas tablas tienen columna id, usa el prefijo.')
+                    ]},
+                    { id: 'sql-5-2', title: 'LEFT JOIN', icon: '⬅️', xp: 35, exercises: [
+                        mcq('¿Qué conserva todas las filas de la tabla izquierda?', 'FROM usuarios _____ ventas ON ...', ['INNER JOIN', 'LEFT JOIN', 'RIGHT', 'OUTER'], 1, 'LEFT JOIN mantiene todos los registros de la tabla izquierda.'),
+                        fill('Une conservando todos los usuarios:', 'SELECT * FROM usuarios ', ' ventas ON u.id = v.uid;', 'LEFT JOIN', 'cláusula', 'LEFT JOIN incluye filas sin coincidencia con NULL.'),
+                        blk('Encuentra usuarios sin compras', ['LEFT JOIN ventas v ON u.id = v.uid', 'WHERE v.id IS NULL;'], ['LEFT JOIN ventas v ON u.id = v.uid', 'WHERE v.id IS NULL;'], 'Patrón clásico para detectar ausencias.'),
+                        dbg('¿Por qué desaparecen usuarios sin ventas?', 'LEFT JOIN ventas v ON u.id = v.uid WHERE v.total > 0;', ['Mover v.total > 0 al ON', 'Usar INNER JOIN', 'Quitar LEFT', 'Nada'], 0, 'Filtrar la tabla derecha en WHERE convierte el LEFT JOIN en INNER.')
+                    ]},
+                    { id: 'sql-5-3', title: 'RIGHT y FULL JOIN', icon: '↔️', xp: 40, exercises: [
+                        mcq('¿Qué conserva todas las filas de AMBAS tablas?', 'FROM a _____ b ON a.id = b.aid', ['INNER JOIN', 'LEFT JOIN', 'RIGHT JOIN', 'FULL OUTER JOIN'], 3, 'FULL OUTER JOIN devuelve coincidencias y no coincidencias de ambos lados.'),
+                        fill('Conserva toda la tabla derecha:', 'FROM usuarios ', ' ventas ON u.id = v.uid;', 'RIGHT JOIN', 'cláusula', 'RIGHT JOIN prioriza la tabla mencionada después del JOIN.'),
+                        blk('Combina resultados sin duplicar', ['SELECT id FROM a', 'UNION', 'SELECT id FROM b;'], ['SELECT id FROM a', 'UNION', 'SELECT id FROM b;'], 'UNION apila resultados de dos consultas compatibles.'),
+                        dbg('Usa UNION ALL cuando:', 'Necesitas conservar duplicados', ['Usar UNION ALL en vez de UNION', 'Usar JOIN', 'Quitar SELECT', 'Nada'], 0, 'UNION ALL es más rápido porque no deduplica.')
+                    ]},
+                    { id: 'sql-5-4', title: 'Claves primarias y foráneas', icon: '🔑', xp: 40, exercises: [
+                        mcq('¿Qué clave identifica de forma única cada fila?', 'id INT _____ KEY', ['MAIN', 'PRIMARY', 'FIRST', 'UNIQUE'], 1, 'PRIMARY KEY identifica de forma única un registro.'),
+                        fill('Define una clave foránea:', 'usuario_id INT, ', ' (usuario_id) REFERENCES usuarios(id)', 'FOREIGN KEY', 'clave', 'FOREIGN KEY conecta dos tablas manteniendo integridad.'),
+                        blk('Restricción de valor único', ['email VARCHAR(100)', 'UNIQUE', 'NOT NULL'], ['email VARCHAR(100)', 'UNIQUE', 'NOT NULL'], 'UNIQUE impide correos duplicados.'),
+                        dbg('Corrige la relación:', 'REFERENCES usuarios', ['Especificar columna: REFERENCES usuarios(id)', 'Usar ON', 'Quitar INT', 'Nada'], 0, 'Debes indicar la columna referenciada.')
+                    ]}
+                ]},
+                { title: 'Unidad 6: Subconsultas y CTEs (WITH)', desc: 'Consultas complejas legibles', color: 'bg-kodoPrimary', shadow: 'shadow-primary', lessons: [
+                    { id: 'sql-6-1', title: 'Subconsultas en WHERE', icon: '🪆', xp: 40, exercises: [
+                        mcq('¿Dónde va una subconsulta en SQL?', 'WHERE precio > (SELECT AVG(precio) FROM productos);', ['Entre corchetes []', 'Entre paréntesis ()', 'Entre llaves {}', 'Sin símbolos'], 1, 'Las subconsultas siempre van entre paréntesis.'),
+                        fill('Completa la subconsulta:', 'WHERE id IN (', ' id FROM vip);', 'SELECT', 'clave', 'Toda subconsulta empieza con SELECT.'),
+                        blk('Compara con el máximo', ['WHERE precio =', '(SELECT MAX(precio)', 'FROM productos);'], ['WHERE precio =', '(SELECT MAX(precio)', 'FROM productos);'], 'Subconsulta escalar devuelve un solo valor.'),
+                        dbg('¿Por qué falla WHERE precio = (SELECT precio...)?', 'Devuelve múltiples filas', ['Usar IN en vez de = ', 'Quitar SELECT', 'Usar LIMIT', 'Nada'], 0, 'El operador = solo acepta una fila.')
+                    ]},
+                    { id: 'sql-6-2', title: 'EXISTS y NOT EXISTS', icon: '✅', xp: 40, exercises: [
+                        mcq('¿Qué evalúa EXISTS?', 'WHERE EXISTS (SELECT 1 FROM ventas ...)', ['Si devuelve al menos 1 fila', 'La suma', 'El máximo', 'El nombre'], 0, 'EXISTS devuelve true apenas halla una coincidencia.'),
+                        fill('Busca clientes sin pedidos:', 'WHERE ', ' EXISTS (SELECT 1 FROM ventas v WHERE v.uid = u.id);', 'NOT', 'clave', 'NOT EXISTS es muy eficiente con índices.'),
+                        blk('Verifica existencia relacionada', ['WHERE EXISTS', '(SELECT 1', 'FROM ventas);'], ['WHERE EXISTS', '(SELECT 1', 'FROM ventas);'], 'SELECT 1 es convención porque no importan las columnas.'),
+                        dbg('Corrige la subconsulta correlacionada:', 'WHERE EXISTS (SELECT * FROM ventas)', ['Relacionar con la tabla externa en WHERE', 'Quitar *', 'Usar IN', 'Nada'], 0, 'Sin enlace externo, siempre dará true si hay alguna venta.')
+                    ]},
+                    { id: 'sql-6-3', title: 'CTEs con WITH', icon: '🧱', xp: 45, exercises: [
+                        mcq('¿Qué palabra inicia una CTE?', '_____ resumen AS (SELECT ...) SELECT * FROM resumen;', ['CTE', 'TEMP', 'WITH', 'DEFINE'], 2, 'WITH crea tablas temporales legibles para la consulta.'),
+                        fill('Conecta el nombre con su consulta:', 'WITH top_clientes ', ' (SELECT ...)', 'AS', 'clave', 'La sintaxis es WITH nombre AS (...).'),
+                        blk('Define una CTE simple', ['WITH altos AS', '(SELECT * FROM usuarios WHERE edad > 25)', 'SELECT * FROM altos;'], ['WITH altos AS', '(SELECT * FROM usuarios WHERE edad > 25)', 'SELECT * FROM altos;'], 'Mejora muchísimo la lectura frente a subconsultas anidadas.'),
+                        dbg('¿Dónde va el punto y coma?', 'WITH a AS (SELECT 1); SELECT * FROM a;', ['Solo al final de toda la sentencia', 'Después de WITH', 'En ambos', 'Nada'], 0, 'WITH y SELECT forman una sola instrucción.')
+                    ]},
+                    { id: 'sql-6-4', title: 'CASE WHEN condicional', icon: '🔀', xp: 45, exercises: [
+                        blk('Clasifica precios con CASE', ['CASE WHEN precio > 50', 'THEN \'Caro\'', 'ELSE \'Normal\'', 'END'], ['CASE WHEN precio > 50', 'THEN \'Caro\'', 'ELSE \'Normal\'', 'END'], 'CASE WHEN siempre se cierra con END.'),
+                        fill('Cierra la expresión condicional:', 'CASE WHEN x > 0 THEN 1 ELSE 0 ', '', 'END', 'clave', 'No olvidar END al terminar CASE.'),
+                        mcq('¿Dónde puedes usar CASE WHEN?', 'En SELECT, ORDER BY...', ['Solo en SELECT', 'En casi cualquier cláusula', 'Solo en WHERE', 'Nunca'], 1, 'Es una expresión estándar de gran flexibilidad.'),
+                        dbg('Corrige la sintaxis:', 'CASE WHEN edad >= 18 "Mayor" ELSE "Menor" END', ['Falta THEN antes de "Mayor"', 'Quitar END', 'Usar IF', 'Nada'], 0, 'Cada WHEN lleva su THEN.')
+                    ]}
+                ]},
+                { title: 'Unidad 7: Modificación y Transacciones', desc: 'Inserta, actualiza y protege tus datos', color: 'bg-kodoCoral', shadow: 'shadow-coral', lessons: [
+                    { id: 'sql-7-1', title: 'INSERT INTO', icon: '➕', xp: 35, exercises: [
+                        blk('Inserta un registro', ['INSERT INTO', 'usuarios', 'VALUES', '(1, "Ana");', 'ADD'], ['INSERT INTO', 'usuarios', 'VALUES', '(1, "Ana");'], 'INSERT INTO tabla VALUES (...) agrega filas.'),
+                        fill('Palabra que introduce los valores:', 'INSERT INTO productos ', " (1, 'Café', 5);", 'VALUES', 'clave', 'VALUES precede la tupla de datos.'),
+                        mcq('¿Para qué especificar las columnas al insertar?', 'INSERT INTO usuarios (nombre, edad)', ['Es más seguro si cambia la tabla', 'Borra datos', 'Ordena', 'Crea índice'], 0, 'Evita errores si se agregan nuevas columnas.'),
+                        dbg('Corrige el número de columnas:', "INSERT INTO usuarios (nombre) VALUES ('Ana', 25);", ['Falta la columna edad o quitar 25', 'Quitar VALUES', 'Usar SET', 'Nada'], 0, 'Cantidad de columnas y valores debe coincidir.')
+                    ]},
+                    { id: 'sql-7-2', title: 'UPDATE seguro', icon: '✏️', xp: 35, exercises: [
+                        fill('Asigna el nuevo precio:', 'UPDATE productos ', ' precio = 20 WHERE id = 1;', 'SET', 'clave', 'SET define los nuevos valores en UPDATE.'),
+                        blk('Actualiza ciudad del usuario 2', ['UPDATE usuarios', 'SET ciudad = \'Lima\'', 'WHERE id = 2;'], ['UPDATE usuarios', 'SET ciudad = \'Lima\'', 'WHERE id = 2;'], 'Siempre verifica tu WHERE antes de ejecutar.'),
+                        mcq('¿Qué ocurre si omites WHERE en UPDATE?', 'UPDATE usuarios SET edad = 0;', ['Actualiza 1 fila', 'Actualiza TODAS las filas', 'Da error', 'Nada'], 1, 'Un UPDATE sin WHERE modifica la tabla entera.'),
+                        dbg('Corrige la palabra clave:', 'UPDATE productos precio = 10 WHERE id = 1;', ['Falta SET antes de precio', 'Quitar WHERE', 'Usar VALUES', 'Nada'], 0, 'UPDATE tabla SET col = val WHERE ...')
+                    ]},
+                    { id: 'sql-7-3', title: 'DELETE y TRUNCATE', icon: '🗑️', xp: 40, exercises: [
+                        mcq('¿Qué pasa si omites WHERE en DELETE FROM usuarios?', 'DELETE FROM usuarios;', ['Borra 1 fila', 'Borra TODAS las filas', 'No hace nada', 'Da error'], 1, 'Siempre usa WHERE en UPDATE y DELETE.'),
+                        fill('Vacía una tabla rápidamente:', '', ' TABLE logs;', 'TRUNCATE', 'clave', 'TRUNCATE elimina todas las filas de golpe.'),
+                        blk('Borra la venta 4', ['DELETE FROM', 'ventas', 'WHERE id = 4;'], ['DELETE FROM', 'ventas', 'WHERE id = 4;'], 'Puedes probar antes con SELECT * FROM ... WHERE ...'),
+                        dbg('Corrige la sintaxis:', 'DELETE * FROM ventas WHERE id = 4;', ['Quitar el asterisco *', 'Usar DROP', 'Quitar FROM', 'Nada'], 0, 'DELETE no lleva * en SQL estándar.')
+                    ]},
+                    { id: 'sql-7-4', title: 'Transacciones ACID', icon: '🔐', xp: 45, exercises: [
+                        mcq('¿Qué comando guarda definitivamente una transacción?', 'BEGIN; UPDATE ...; _____;', ['SAVE', 'COMMIT', 'STOP', 'END'], 1, 'COMMIT confirma todos los cambios.'),
+                        fill('Revierte los cambios si hubo error:', '', ';', 'ROLLBACK', 'clave', 'ROLLBACK deshace las operaciones de la transacción.'),
+                        blk('Inicia una transacción segura', ['BEGIN;', 'UPDATE cuentas SET s = s - 10;', 'COMMIT;'], ['BEGIN;', 'UPDATE cuentas SET s = s - 10;', 'COMMIT;'], 'Garantiza atomicidad: todo o nada.'),
+                        dbg('¿Qué propiedad asegura que dinero no se duplique ni pierda?', 'ACID', ['Atomicidad', 'Cascada', 'Herencia', 'Índice'], 0, 'O se completan todos los pasos o ninguno.')
+                    ]}
+                ]},
+                { title: 'Unidad 8: Esquemas, Índices y Ventanas', desc: 'Nivel avanzado de bases de datos', color: 'bg-kodoPurple', shadow: 'shadow-purple', lessons: [
+                    { id: 'sql-8-1', title: 'CREATE TABLE y ALTER', icon: '🏗️', xp: 45, exercises: [
+                        mcq('¿Qué sentencia crea una nueva tabla?', '_____ TABLE notas (id INT, texto TEXT);', ['NEW', 'MAKE', 'CREATE', 'BUILD'], 2, 'CREATE TABLE define la estructura de la tabla.'),
+                        fill('Tipo de dato para números enteros:', 'edad ', ' NOT NULL', 'INT', 'tipo', 'INT almacena números enteros.'),
+                        blk('Añade una columna nueva', ['ALTER TABLE usuarios', 'ADD', 'telefono VARCHAR(20);'], ['ALTER TABLE usuarios', 'ADD', 'telefono VARCHAR(20);'], 'ALTER TABLE modifica esquemas existentes.'),
+                        dbg('¿Qué hace DROP TABLE usuarios;?', 'Cuidado con DDL', ['Elimina la tabla y todos sus datos', 'Solo borra filas', 'Crea respaldo', 'Nada'], 0, 'DROP es irreversible en producción.')
+                    ]},
+                    { id: 'sql-8-2', title: 'Índices y rendimiento', icon: '🚀', xp: 45, exercises: [
+                        blk('Crea un índice en email', ['CREATE INDEX idx_email', 'ON usuarios', '(email);'], ['CREATE INDEX idx_email', 'ON usuarios', '(email);'], 'Los índices aceleran las búsquedas SELECT/WHERE.'),
+                        fill('Palabra para acelerar consultas repetidas:', 'CREATE ', ' idx_c ON usuarios(ciudad);', 'INDEX', 'clave', 'INDEX crea una estructura de búsqueda rápida.'),
+                        mcq('¿Cuál es el costo de tener demasiados índices?', 'Escrituras INSERT/UPDATE', ['Aceleran escritura', 'Ralentizan escrituras y ocupan espacio', 'Ninguno', 'Borran datos'], 1, 'Cada escritura debe actualizar los índices.'),
+                        dbg('Usa EXPLAIN para:', 'EXPLAIN SELECT * FROM usuarios;', ['Inspeccionar el plan de ejecución', 'Borrar duplicados', 'Crear tabla', 'Nada'], 0, 'EXPLAIN revela si la consulta usa índices.')
+                    ]},
+                    { id: 'sql-8-3', title: 'Vistas (VIEW)', icon: '👁️', xp: 45, exercises: [
+                        fill('Crea una vista reutilizable:', 'CREATE ', ' ventas_altas AS SELECT * FROM ventas WHERE total > 100;', 'VIEW', 'clave', 'Una vista guarda una consulta como tabla virtual.'),
+                        mcq('¿Una vista duplica los datos físicos normalmente?', 'CREATE VIEW ...', ['No, ejecuta la consulta', 'Sí, copia toda la tabla', 'Solo en lunes', 'Error'], 0, 'Las vistas estándar no almacenan filas.'),
+                        blk('Consulta la vista creada', ['SELECT *', 'FROM', 'ventas_altas;'], ['SELECT *', 'FROM', 'ventas_altas;'], 'Se consulta igual que una tabla normal.'),
+                        dbg('Corrige la eliminación de vista:', 'DELETE VIEW ventas_altas;', ['Usar DROP VIEW ventas_altas;', 'Usar REMOVE', 'Usar TRUNCATE', 'Nada'], 0, 'Los objetos de esquema se eliminan con DROP.')
+                    ]},
+                    { id: 'sql-8-4', title: 'Funciones de Ventana OVER()', icon: '🏆', xp: 50, exercises: [
+                        mcq('¿Qué cláusula convierte un cálculo en función de ventana?', 'SUM(total) _____ (ORDER BY id)', ['WINDOW', 'OVER', 'GROUP', 'PARTITION'], 1, 'OVER() mantiene todas las filas sin colapsarlas.'),
+                        fill('Numera filas por orden:', '', '() OVER (ORDER BY total DESC)', 'ROW_NUMBER', 'función', 'ROW_NUMBER() asigna 1, 2, 3... a cada fila.'),
+                        blk('Particiona por ciudad', ['OVER (', 'PARTITION BY ciudad', 'ORDER BY edad)'], ['OVER (', 'PARTITION BY ciudad', 'ORDER BY edad)'], 'PARTITION BY reinicia el cálculo en cada grupo.'),
+                        dbg('Diferencia entre RANK y DENSE_RANK:', 'Empates 1, 1, ?', ['DENSE_RANK da 2; RANK da 3', 'Son iguales', 'RANK da 1', 'Nada'], 0, 'DENSE_RANK no deja huecos en la numeración.')
+                    ]}
+                ]}
+            ],
+
+            htmlcss: [
+                { title: 'Unidad 1: Estructura HTML y Semántica', desc: 'Los cimientos de cualquier sitio web', color: 'bg-kodoPurple', shadow: 'shadow-purple', lessons: [
+                    { id: 'hc-1-1', title: 'Documento HTML5', icon: '🌐', xp: 20, exercises: [
+                        mcq('¿Qué etiqueta envuelve todo el contenido visible?', '<html> _____ ... </body> </html>', ['<head>', '<body>', '<main>', '<page>'], 1, '<body> contiene todo lo visible en el navegador.'),
+                        blk('Crea un párrafo', ['<p>', 'Hola Web', '</p>', '<h1>', '<div>'], ['<p>', 'Hola Web', '</p>'], 'Las etiquetas abren con <p> y cierran con </p>.'),
+                        fill('Declaración inicial de HTML5:', '<!DOCTYPE ', '>', 'html', 'tipo', 'Indica al navegador usar el modo estándar.'),
+                        dbg('Corrige la etiqueta sin cerrar:', '<p>Hola mundo', ['Falta </p> al final', 'Usar <div>', 'Quitar <', 'Nada'], 0, 'Los párrafos deben cerrarse correctamente.')
+                    ]},
+                    { id: 'hc-1-2', title: 'Títulos y jerarquía', icon: '📰', xp: 20, exercises: [
+                        mcq('¿Qué etiqueta representa el título principal?', '_____Mi Sitio</_____>', ['<h1>', '<h6>', '<p>', '<title>'], 0, '<h1> es el encabezado de mayor jerarquía.'),
+                        fill('Cierra el título principal:', '<h1>Bienvenido', '', '</h1>', 'cierre', 'Las etiquetas de cierre llevan /.' ),
+                        blk('Crea un subtítulo h2', ['<h2>', 'Sección', '</h2>'], ['<h2>', 'Sección', '</h2>'], 'Respeta el orden h1 > h2 > h3.'),
+                        dbg('Corrige SEO y semántica:', 'Usar 6 etiquetas <h1> para cambiar tamaño', ['Usar un solo <h1> y CSS para tamaño', 'Usar <p>', 'Quitar títulos', 'Nada'], 0, 'Los encabezados definen estructura, no estilo.')
+                    ]},
+                    { id: 'hc-1-3', title: 'Enlaces e imágenes', icon: '🖼️', xp: 20, exercises: [
+                        mcq('¿Qué atributo define la URL de un enlace <a>?', '<a _____="https://...">Ir</a>', ['src', 'href', 'link', 'url'], 1, 'href indica el destino del enlace.'),
+                        fill('Atributo de origen en <img>:', '<img ', '="foto.jpg" alt="Foto">', 'src', 'atributo', 'src especifica la ruta de la imagen.'),
+                        blk('Abre enlace en nueva pestaña', ['<a href="/"', 'target="_blank"', '>Ver</a>'], ['<a href="/"', 'target="_blank"', '>Ver</a>'], 'target="_blank" abre una nueva pestaña.'),
+                        dbg('Mejora la accesibilidad de la imagen:', '<img src="gato.png">', ['Añadir atributo alt="descripción"', 'Quitar src', 'Usar href', 'Nada'], 0, 'alt describe la imagen para lectores de pantalla.')
+                    ]},
+                    { id: 'hc-1-4', title: 'Etiquetas semánticas', icon: '🏛️', xp: 25, exercises: [
+                        mcq('¿Qué etiqueta semántica va al pie de la página?', '_____© 2026 Mi App</_____>', ['<bottom>', '<footer>', '<end>', '<base>'], 1, '<footer> representa el pie de página.'),
+                        fill('Envuelve el contenido principal:', '', '<h1>Artículo</h1></main>', '<main>', 'etiqueta', '<main> identifica el contenido principal del documento.'),
+                        blk('Define una barra de navegación', ['<nav>', '<a href="#">Inicio</a>', '</nav>'], ['<nav>', '<a href="#">Inicio</a>', '</nav>'], '<nav> agrupa los enlaces de navegación.'),
+                        dbg('Prefiere semántica sobre div:', '<div id="header">...</div>', ['Usar <header>...</header>', 'Usar <span>', 'Quitar id', 'Nada'], 0, 'Mejora SEO y accesibilidad.')
+                    ]}
+                ]},
+                { title: 'Unidad 2: Formularios, Tablas y Accesibilidad', desc: 'Interactúa con todo tipo de usuarios', color: 'bg-kodoCoral', shadow: 'shadow-coral', lessons: [
+                    { id: 'hc-2-1', title: 'Formularios e inputs', icon: '📋', xp: 25, exercises: [
+                        mcq('¿Qué type oculta una contraseña al escribir?', '<input type="_____">', ['secret', 'hidden', 'password', 'lock'], 2, 'type="password" muestra puntos en lugar de texto.'),
+                        fill('Crea un campo de texto:', '<input ', '="text" placeholder="Nombre">', 'type', 'atributo', 'type define el tipo de entrada.'),
+                        blk('Crea un campo de email obligatorio', ['<input type="email"', 'required', '>'], ['<input type="email"', 'required', '>'], 'required valida antes de enviar.'),
+                        dbg('Corrige la validación:', '<input type="text" placeholder="Correo">', ['Usar type="email" para validar correos', 'Quitar placeholder', 'Usar div', 'Nada'], 0, 'También mejora el teclado en móviles.')
+                    ]},
+                    { id: 'hc-2-2', title: 'Botones y labels', icon: '🔘', xp: 25, exercises: [
+                        blk('Crea un botón Enviar', ['<button>', 'Enviar', '</button>', '<btn>', '<input>'], ['<button>', 'Enviar', '</button>'], '<button> crea un botón clicable.'),
+                        fill('Etiqueta accesible para un input:', '', ' for="email">Correo</label>', '<label>', 'etiqueta', '<label> describe el propósito del campo.'),
+                        mcq('¿Qué atributo conecta <label> con <input>?', 'for="correo" y _____="correo"', ['name', 'id', 'class', 'type'], 1, 'for del label coincide con el id del input.'),
+                        dbg('¿Por qué el botón recarga el form?', '<button>Calcular</button>', ['Añadir type="button" si no envía form', 'Quitar botón', 'Usar <a>', 'Nada'], 0, 'Dentro de form, el tipo por defecto es submit.')
+                    ]},
+                    { id: 'hc-2-3', title: 'Tablas HTML', icon: '📅', xp: 30, exercises: [
+                        mcq('¿Qué etiqueta representa una fila de tabla?', '<table> _____ <td>Dato</td> </tr> </table>', ['<tr>', '<th>', '<row>', '<col>'], 0, '<tr> significa table row (fila).'),
+                        fill('Etiqueta para celda de encabezado:', '<tr>', 'Nombre</th></tr>', '<th>', 'etiqueta', '<th> resalta encabezados de tabla.'),
+                        blk('Agrupa los encabezados', ['<thead>', '<tr><th>Item</th></tr>', '</thead>'], ['<thead>', '<tr><th>Item</th></tr>', '</thead>'], 'thead y tbody organizan tablas complejas.'),
+                        dbg('Corrige la celda de datos:', '<table><tr><p>10</p></tr></table>', ['Usar <td>10</td>', 'Usar <th>', 'Quitar <tr>', 'Nada'], 0, 'Las filas solo deben contener th o td.')
+                    ]},
+                    { id: 'hc-2-4', title: 'Accesibilidad (a11y)', icon: '♿', xp: 30, exercises: [
+                        mcq('¿Qué atributo nombra un botón que solo tiene un ícono?', '<button _____="Cerrar">✕</button>', ['alt', 'aria-label', 'title-only', 'desc'], 1, 'aria-label ofrece un nombre legible.'),
+                        fill('Idioma del documento HTML:', '<html ', '="es">', 'lang', 'atributo', 'Ayuda a lectores de pantalla y traductores.'),
+                        blk('Oculta un ícono decorativo', ['<svg', 'aria-hidden="true"', '></svg>'], ['<svg', 'aria-hidden="true"', '></svg>'], 'Evita ruido innecesario al navegar por voz.'),
+                        dbg('Corrige el contraste:', 'Texto gris claro sobre fondo blanco', ['Aumentar contraste para legibilidad', 'Quitar texto', 'Usar cursiva', 'Nada'], 0, 'WCAG recomienda mínimo 4.5:1.')
+                    ]}
+                ]},
+                { title: 'Unidad 3: Fundamentos de CSS y Cascada', desc: 'Selectores, colores y especificidad', color: 'bg-kodoTeal', shadow: 'shadow-teal', lessons: [
+                    { id: 'hc-3-1', title: 'Selectores y colores', icon: '🎨', xp: 30, exercises: [
+                        mcq('¿Qué símbolo selecciona una clase en CSS?', '_____boton { color: white; }', ['#', '.', '*', '@'], 1, 'El punto (.) selecciona clases; # selecciona IDs.'),
+                        fill('Cambia el color de fondo:', 'body { ', ': #111; }', 'background', 'propiedad', 'background o background-color define el fondo.'),
+                        blk('Selecciona el elemento por ID', ['#titulo', '{', 'color: #5B4DFF;', '}'], ['#titulo', '{', 'color: #5B4DFF;', '}'], '# apunta a un único id.'),
+                        dbg('Corrige la regla CSS:', '.btn { color = red; }', ['Usar dos puntos : en lugar de =', 'Quitar ;', 'Usar #btn', 'Nada'], 0, 'En CSS se usa propiedad: valor;')
+                    ]},
+                    { id: 'hc-3-2', title: 'Especificidad y cascada', icon: '🌊', xp: 30, exercises: [
+                        mcq('¿Cuál selector tiene MAYOR especificidad?', 'p vs .texto vs #unico', ['p', '.texto', '#unico', 'Son iguales'], 2, 'ID > Clase > Etiqueta.'),
+                        fill('Regla que fuerza prioridad (usar poco):', 'color: red ', ';', '!important', 'modificador', '!important sobrescribe la cascada normal.'),
+                        blk('Selecciona párrafos dentro de card', ['.card', 'p', '{ margin: 0; }'], ['.card', 'p', '{ margin: 0; }'], 'El espacio crea un selector descendiente.'),
+                        dbg('Evita abuso de !important:', 'a { color: blue !important; }', ['Usar selectores más limpios y específicos', 'Ponerlo en todo', 'Quitar ;', 'Nada'], 0, 'Facilita el mantenimiento del CSS.')
+                    ]},
+                    { id: 'hc-3-3', title: 'Pseudo-clases y pseudo-elementos', icon: '✨', xp: 35, exercises: [
+                        mcq('¿Qué pseudo-clase se activa al pasar el cursor?', 'button:_____ { opacity: 0.9; }', ['focus', 'hover', 'active', 'over'], 1, ':hover aplica estilos cuando el ratón está encima.'),
+                        fill('Selecciona el primer hijo:', 'li:', '-child { font-weight: bold; }', 'first', 'pseudo', ':first-child apunta al primer elemento.'),
+                        blk('Resalta el foco del teclado', ['input:focus', '{', 'outline: 2px solid #5B4DFF;', '}'], ['input:focus', '{', 'outline: 2px solid #5B4DFF;', '}'], 'Indispensable para usuarios de teclado.'),
+                        dbg('Corrige el pseudo-elemento:', '.nota:before { content: "•"; }', ['Estándar CSS3 usa doble dos puntos ::before', 'Quitar content', 'Usar hover', 'Nada'], 0, '::before y ::after crean contenido decorativo.')
+                    ]},
+                    { id: 'hc-3-4', title: 'Formas de enlazar CSS', icon: '🔗', xp: 30, exercises: [
+                        fill('Cierra la hoja de estilos:', 'body { margin: 0; } ', '', '</style>', 'cierre', 'Las reglas CSS internas van dentro de <style>...</style>.'),
+                        mcq('¿Qué etiqueta enlaza un archivo .css externo?', '<_____ rel="stylesheet" href="estilos.css">', ['style', 'link', 'css', 'script'], 1, '<link> conecta hojas externas en el <head>.'),
+                        blk('Enlaza CSS externo', ['<link', 'rel="stylesheet"', 'href="app.css">'], ['<link', 'rel="stylesheet"', 'href="app.css">'], 'Forma recomendada para proyectos reales.'),
+                        dbg('¿Por qué no carga el CSS?', '<link src="app.css" rel="stylesheet">', ['Usar href en lugar de src', 'Quitar rel', 'Usar <script>', 'Nada'], 0, '<link> utiliza href.')
+                    ]}
+                ]},
+                { title: 'Unidad 4: Modelo de Caja, Unidades y Tipografía', desc: 'Espaciado preciso y lectura cómoda', color: 'bg-kodoPrimary', shadow: 'shadow-primary', lessons: [
+                    { id: 'hc-4-1', title: 'Box Model margin/padding', icon: '📦', xp: 30, exercises: [
+                        mcq('¿Qué propiedad crea espacio INTERNO dentro del borde?', '.card { _____: 16px; }', ['margin', 'padding', 'gap', 'space'], 1, 'padding es el relleno interior.'),
+                        fill('Espacio exterior alrededor del elemento:', '.card { ', ': 20px; }', 'margin', 'propiedad', 'margin separa un elemento de sus vecinos.'),
+                        blk('Incluye borde y padding en el ancho', ['* {', 'box-sizing:', 'border-box;', '}'], ['* {', 'box-sizing:', 'border-box;', '}'], 'Evita que padding ensanche las cajas.'),
+                        dbg('Corrige el padding de 4 lados:', 'padding: 10px, 20px;', ['En CSS los valores se separan con espacios, sin comas', 'Quitar px', 'Usar ;', 'Nada'], 0, 'padding: 10px 20px; aplica vertical y horizontal.')
+                    ]},
+                    { id: 'hc-4-2', title: 'Unidades px, rem, %, vh', icon: '📏', xp: 35, exercises: [
+                        mcq('¿En qué se basa la unidad rem?', 'font-size: 1.5rem;', ['En el padre', 'En el tamaño de fuente de <html>', 'En la pantalla', 'En píxeles fijos'], 1, 'rem escala de manera consistente.'),
+                        fill('Ancho fluido completo:', '.box { width: ', '; }', '100%', 'valor', '100% evita desbordamientos horizontales.'),
+                        blk('Altura mínima de toda la pantalla', ['body {', 'min-height:', '100vh;', '}'], ['body {', 'min-height:', '100vh;', '}'], 'vh = porcentaje de la altura del viewport.'),
+                        dbg('Mejora la accesibilidad tipográfica:', 'font-size: 16px; // fijo', ['Preferir rem para respetar ajustes del usuario', 'Usar cm', 'Usar mm', 'Nada'], 0, '1rem suele equivaler a 16px.')
+                    ]},
+                    { id: 'hc-4-3', title: 'Tipografía y lectura', icon: '🔤', xp: 35, exercises: [
+                        fill('Pone el texto en negrita:', 'h1 { font-weight: ', '; }', 'bold', 'valor', 'font-weight: bold hace el texto más grueso.'),
+                        mcq('¿Qué propiedad controla el interlineado?', 'p { _____: 1.6; }', ['line-space', 'line-height', 'leading', 'gap'], 1, 'line-height entre 1.5 y 1.7 facilita la lectura.'),
+                        blk('Alinea texto al centro', ['text-align:', 'center;', 'left;'], ['text-align:', 'center;', 'left;'], 'Aplica a contenido en línea.'),
+                        dbg('Evita líneas demasiado largas:', 'p { width: 100%; } // en monitores 4K', ['Limitar con max-width: 65ch;', 'Usar font-size: 40px', 'Quitar p', 'Nada'], 0, '60-75 caracteres por línea es lo óptimo.')
+                    ]},
+                    { id: 'hc-4-4', title: 'Bordes y sombras', icon: '🪪', xp: 35, exercises: [
+                        mcq('¿Qué propiedad redondea las esquinas?', '.btn { _____: 12px; }', ['border-round', 'border-radius', 'corner', 'radius'], 1, 'border-radius redondea las esquinas.'),
+                        fill('Añade sombra suave a una tarjeta:', '.card { ', ': 0 8px 24px rgba(0,0,0,0.1); }', 'box-shadow', 'propiedad', 'box-shadow agrega profundidad a las tarjetas.'),
+                        blk('Borde sólido sutil', ['border:', '2px solid', '#E6E2D8;'], ['border:', '2px solid', '#E6E2D8;'], 'Shorthand: grosor estilo color.'),
+                        dbg('Haz un círculo perfecto:', '.avatar { width: 80px; height: 80px; border-radius: 12px; }', ['Usar border-radius: 50%;', 'Usar 10px', 'Quitar height', 'Nada'], 0, '50% en un cuadrado crea un círculo.')
+                    ]}
+                ]},
+                { title: 'Unidad 5: Flexbox y Maquetación 1D', desc: 'Alinea elementos en filas o columnas', color: 'bg-kodoCoral', shadow: 'shadow-coral', lessons: [
+                    { id: 'hc-5-1', title: 'display: flex y ejes', icon: '↔️', xp: 35, exercises: [
+                        blk('Activa Flexbox centrado', ['display:', 'flex;', 'justify-content:', 'center;', 'block;'], ['display:', 'flex;', 'justify-content:', 'center;'], 'display: flex activa Flexbox.'),
+                        fill('Alinea verticalmente en Flexbox:', 'align-items: ', ';', 'center', 'valor', 'align-items centra en el eje transversal.'),
+                        mcq('¿Qué valor apila elementos verticalmente?', 'flex-direction: _____;', ['row', 'column', 'vertical', 'stack'], 1, 'column cambia el eje principal a vertical.'),
+                        dbg('Corrige la separación:', 'flex-gap: 12px;', ['Usar gap: 12px;', 'Usar space: 12px', 'Quitar px', 'Nada'], 0, 'gap funciona tanto en Flex como en Grid.')
+                    ]},
+                    { id: 'hc-5-2', title: 'justify-content', icon: '📐', xp: 35, exercises: [
+                        mcq('¿Qué separa extremos dejando espacio entre ítems?', 'justify-content: _____;', ['center', 'space-between', 'start', 'end'], 1, 'space-between empuja el primero y último a los bordes.'),
+                        fill('Alinea al final del eje principal:', 'justify-content: ', ';', 'flex-end', 'valor', 'flex-end coloca items al final.'),
+                        blk('Distribuye con espacio uniforme', ['justify-content:', 'space-evenly;'], ['justify-content:', 'space-evenly;'], 'Igual espacio antes, entre y después.'),
+                        dbg('No funciona justify-content:', '.box { justify-content: center; }', ['Falta display: flex;', 'Usar float', 'Quitar ;', 'Nada'], 0, 'Sin display: flex o grid se ignora.')
+                    ]},
+                    { id: 'hc-5-3', title: 'flex-wrap y flex-grow', icon: '🔄', xp: 40, exercises: [
+                        fill('Permite saltar a la siguiente línea:', 'flex-wrap: ', ';', 'wrap', 'valor', 'wrap evita que los elementos se compriman demasiado.'),
+                        mcq('¿Qué permite que un ítem ocupe espacio sobrante?', 'flex-_____: 1;', ['grow', 'wrap', 'basis', 'fill'], 0, 'flex-grow: 1 reparte el ancho disponible.'),
+                        blk('Evita que un ícono se encoja', ['flex-shrink:', '0;'], ['flex-shrink:', '0;'], 'Útil para avatares o botones fijos.'),
+                        dbg('¿Por qué se salen los ítems en móvil?', '.row { display: flex; }', ['Añadir flex-wrap: wrap;', 'Usar table', 'Quitar flex', 'Nada'], 0, 'Permite que bajen a una nueva fila.')
+                    ]},
+                    { id: 'hc-5-4', title: 'Barra de navegación con Flex', icon: '🧭', xp: 40, exercises: [
+                        blk('Alinea logo y menú en extremos', ['display: flex;', 'justify-content: space-between;', 'align-items: center;'], ['display: flex;', 'justify-content: space-between;', 'align-items: center;'], 'Patrón clásico de navbar.'),
+                        fill('Empuja un botón al final:', '.cta { margin-left: ', '; }', 'auto', 'valor', 'margin: auto absorbe el espacio libre en Flexbox.'),
+                        mcq('¿Qué propiedad alinea un solo ítem distinto?', 'align-_____: flex-end;', ['self', 'item', 'one', 'solo'], 0, 'align-self sobrescribe align-items para un hijo.'),
+                        dbg('Corrige el header muy alto:', 'header { display: flex; height: 20px; padding: 20px; }', ['Quitar height fija y dejar min-height o padding', 'Usar wrap', 'Quitar flex', 'Nada'], 0, 'Las alturas fijas cortan el contenido.')
+                    ]}
+                ]},
+                { title: 'Unidad 6: CSS Grid y Maquetación 2D', desc: 'Crea cuadrículas precisas y flexibles', color: 'bg-kodoPurple', shadow: 'shadow-purple', lessons: [
+                    { id: 'hc-6-1', title: 'display: grid y fr', icon: '⊞', xp: 40, exercises: [
+                        mcq('¿Qué propiedad activa Grid?', '.grid { display: _____; }', ['flex', 'grid', 'table', 'box'], 1, 'display: grid crea cuadrículas bidimensionales.'),
+                        fill('Separa columnas y filas:', '.grid { ', ': 16px; }', 'gap', 'propiedad', 'gap define el espaciado entre celdas.'),
+                        blk('Crea 2 columnas iguales', ['grid-template-columns:', '1fr', '1fr;'], ['grid-template-columns:', '1fr', '1fr;'], 'fr representa una fracción del espacio libre.'),
+                        dbg('Corrige el nombre de la propiedad:', 'grid-columns: 1fr 1fr;', ['Usar grid-template-columns', 'Quitar fr', 'Usar flex', 'Nada'], 0, 'template es obligatorio en la propiedad.')
+                    ]},
+                    { id: 'hc-6-2', title: 'repeat() y minmax()', icon: '🔁', xp: 40, exercises: [
+                        fill('Repite 3 columnas de igual ancho:', 'grid-template-columns: ', '(3, 1fr);', 'repeat', 'función', 'repeat() evita escribir 1fr 1fr 1fr.'),
+                        mcq('¿Qué crea cuadrícula responsive sin media queries?', 'repeat(auto-fit, minmax(220px, 1fr))', ['auto-fit + minmax()', 'float', 'margin', 'z-index'], 0, 'Ajusta el número de columnas automáticamente.'),
+                        blk('Define ancho mínimo y máximo', ['minmax(', '200px,', '1fr', ')'], ['minmax(', '200px,', '1fr', ')'], 'Nunca baja de 200px ni excede su fracción.'),
+                        dbg('Corrige repeat:', 'repeat(3 1fr)', ['Falta coma entre 3 y 1fr', 'Quitar ()', 'Usar ;', 'Nada'], 0, 'repeat(cantidad, tamaño).')
+                    ]},
+                    { id: 'hc-6-3', title: 'Abarcar columnas (span)', icon: '📏', xp: 45, exercises: [
+                        blk('Haz que ocupe 2 columnas', ['grid-column:', 'span', '2;'], ['grid-column:', 'span', '2;'], 'span N expande el elemento N pistas.'),
+                        fill('Abarca de la línea 1 al final:', 'grid-column: 1 / ', ';', '-1', 'valor', '-1 apunta siempre a la última línea.'),
+                        mcq('¿Qué coloca un ítem en filas específicas?', 'grid-_____: 1 / 3;', ['row', 'col', 'area', 'line'], 0, 'grid-row controla el eje vertical.'),
+                        dbg('Corrige la expansión:', 'grid-column: 2 span;', ['Orden correcto: span 2', 'Quitar 2', 'Usar width', 'Nada'], 0, 'Primero span, luego el número.')
+                    ]},
+                    { id: 'hc-6-4', title: 'grid-template-areas', icon: '🗺️', xp: 45, exercises: [
+                        fill('Asigna nombre de área a un hijo:', 'header { ', ': cab; }', 'grid-area', 'propiedad', 'Conecta el elemento con el mapa visual.'),
+                        mcq('¿Qué carácter representa una celda vacía en areas?', '"a . b"', ['-', '.', '0', '*'], 1, 'El punto (.) deja la celda sin asignar.'),
+                        blk('Define filas con nombres', ['grid-template-areas:', '"head head"', '"side main";'], ['grid-template-areas:', '"head head"', '"side main";'], 'Muy legible para layouts de dashboard.'),
+                        dbg('Corrige el área:', 'grid-template-areas: "a b" "c";', ['Cada fila debe tener la misma cantidad de columnas', 'Quitar comillas', 'Usar ;', 'Nada'], 0, 'Todas las filas deben formar un rectángulo.')
+                    ]}
+                ]},
+                { title: 'Unidad 7: Diseño Responsive y Media Queries', desc: 'Adaptabilidad total móvil y escritorio', color: 'bg-kodoTeal', shadow: 'shadow-teal', lessons: [
+                    { id: 'hc-7-1', title: 'Meta viewport', icon: '📱', xp: 35, exercises: [
+                        mcq('¿Qué etiqueta activa el diseño móvil real?', '<meta name="_____" content="...">', ['mobile', 'viewport', 'screen', 'width'], 1, 'Sin viewport el móvil hace zoom out.'),
+                        fill('Ancho igual al dispositivo:', 'content="width=', ', initial-scale=1.0"', 'device-width', 'valor', 'Ajusta el CSS a la pantalla real.'),
+                        blk('Define meta viewport completo', ['<meta name="viewport"', 'content="width=device-width, initial-scale=1.0">'], ['<meta name="viewport"', 'content="width=device-width, initial-scale=1.0">'], 'Siempre inclúyelo en <head>.'),
+                        dbg('Evita scroll horizontal:', 'body { width: 1200px; }', ['Usar max-width: 1200px; width: 100%;', 'Quitar meta', 'Usar float', 'Nada'], 0, 'Anchos fijos rompen pantallas pequeñas.')
+                    ]},
+                    { id: 'hc-7-2', title: 'Media queries y Mobile First', icon: '📐', xp: 40, exercises: [
+                        mcq('¿Qué regla aplica estilos según el ancho de pantalla?', '_____ (min-width: 768px) { }', ['@screen', '@media', '@query', '@size'], 1, '@media adapta el diseño a móvil y escritorio.'),
+                        fill('En Mobile First se usa:', '@media (', ': 768px) {}', 'min-width', 'condición', 'Estilos base para móvil, mejoras hacia arriba.'),
+                        blk('Aplica 2 columnas en tablet', ['@media (min-width: 768px) {', '.grid { grid-template-columns: 1fr 1fr; }', '}'], ['@media (min-width: 768px) {', '.grid { grid-template-columns: 1fr 1fr; }', '}'], 'Breakpoint clásico de tablet.'),
+                        dbg('Corrige la media query:', '@media min-width: 768px {}', ['La condición debe ir entre paréntesis ()', 'Quitar @', 'Usar max', 'Nada'], 0, '@media (min-width: 768px) {}')
+                    ]},
+                    { id: 'hc-7-3', title: 'Imágenes fluidas y aspect-ratio', icon: '🖼️', xp: 40, exercises: [
+                        blk('Haz toda imagen responsiva', ['img {', 'max-width: 100%;', 'height: auto;', '}'], ['img {', 'max-width: 100%;', 'height: auto;', '}'], 'Evita que desborden o se deformen.'),
+                        fill('Recorta sin distorsionar:', 'img { ', ': cover; }', 'object-fit', 'propiedad', 'object-fit: cover rellena el contenedor.'),
+                        mcq('¿Qué mantiene proporción 16:9?', 'aspect-_____: 16 / 9;', ['size', 'ratio', 'prop', 'fit'], 1, 'aspect-ratio funciona en imágenes y videos.'),
+                        dbg('Corrige imagen estirada:', 'img { width: 100%; height: 200px; }', ['Añadir object-fit: cover;', 'Quitar width', 'Usar display: flex', 'Nada'], 0, 'Mantiene la proporción original.')
+                    ]},
+                    { id: 'hc-7-4', title: 'clamp() y tipografía fluida', icon: '🔠', xp: 45, exercises: [
+                        mcq('¿Cuántos argumentos recibe clamp()?', 'font-size: clamp(1rem, 2vw, 2rem);', ['2', '3 (mín, ideal, máx)', '4', '1'], 1, 'Escala suavemente entre mínimo y máximo.'),
+                        fill('Función CSS para escalado fluido:', 'h1 { font-size: ', '(1.5rem, 4vw, 3rem); }', 'clamp', 'función', 'Evita múltiples media queries de fuente.'),
+                        blk('Aplica padding fluido', ['padding:', 'clamp(1rem, 3vw, 2.5rem);'], ['padding:', 'clamp(1rem, 3vw, 2.5rem);'], 'Aire cómodo tanto en móvil como en escritorio.'),
+                        dbg('Corrige el orden de clamp:', 'clamp(3rem, 2vw, 1rem)', ['El mínimo debe ir primero: clamp(1rem, 2vw, 3rem)', 'Quitar vw', 'Usar px', 'Nada'], 0, 'Siempre (mínimo, preferido, máximo).')
+                    ]}
+                ]},
+                { title: 'Unidad 8: Animaciones, Variables CSS y UI', desc: 'Interfaces modernas, vivas y mantenibles', color: 'bg-kodoPrimary', shadow: 'shadow-primary', lessons: [
+                    { id: 'hc-8-1', title: 'Variables CSS (:root)', icon: '🎨', xp: 45, exercises: [
+                        blk('Define una variable global', [':root {', '--primario:', '#5B4DFF;', '}'], [':root {', '--primario:', '#5B4DFF;', '}'], 'Las variables CSS empiezan con --.'),
+                        fill('Usa una variable CSS:', 'color: ', '(--primario);', 'var', 'función', 'var(--nombre) aplica el valor de la variable.'),
+                        mcq('¿Qué ventaja dan las variables CSS?', 'Temas claro/oscuro', ['Cambias un solo lugar y se actualiza todo', 'Son más lentas', 'Solo en JS', 'Error'], 0, 'Es la base de cualquier sistema de diseño.'),
+                        dbg('Corrige la definición:', 'root { primary: #5B4DFF; }', ['Usar :root y doble guion --primary', 'Quitar ;', 'Usar $primary', 'Nada'], 0, 'CSS usa :root y --.')
+                    ]},
+                    { id: 'hc-8-2', title: 'Transiciones y transform', icon: '🏃', xp: 45, exercises: [
+                        fill('Suaviza cambios de color:', 'button { ', ': 0.2s ease; }', 'transition', 'propiedad', 'transition anima los cambios de propiedades CSS.'),
+                        mcq('¿Qué mueve un botón 4px hacia abajo?', 'transform: _____(4px);', ['moveY', 'translateY', 'shiftY', 'pushY'], 1, 'translateY mueve sin alterar el flujo del DOM.'),
+                        blk('Escala al pasar el cursor', ['.card:hover {', 'transform:', 'scale(1.03);', '}'], ['.card:hover {', 'transform:', 'scale(1.03);', '}'], 'Efecto sutil y acelerado por GPU.'),
+                        dbg('Evita animar propiedades lentas:', 'transition: width 0.3s;', ['Preferir transform y opacity', 'Usar 10s', 'Quitar transition', 'Nada'], 0, 'transform y opacity son mucho más fluidos.')
+                    ]},
+                    { id: 'hc-8-3', title: '@keyframes y animaciones', icon: '✨', xp: 45, exercises: [
+                        mcq('¿Qué regla define los fotogramas de una animación?', '_____ flotar { from {} to {} }', ['@anim', '@keyframes', '@frames', '@motion'], 1, '@keyframes describe cada etapa de la animación.'),
+                        fill('Repite la animación sin parar:', 'animation: pulso 2s ', ';', 'infinite', 'valor', 'infinite crea un ciclo continuo.'),
+                        blk('Define rotación con keyframes', ['@keyframes girar {', 'to { transform: rotate(360deg); }', '}'], ['@keyframes girar {', 'to { transform: rotate(360deg); }', '}'], 'Útil para loaders o spinners.'),
+                        dbg('Respeta accesibilidad de movimiento:', 'prefers-reduced-motion', ['Reducir animaciones si el usuario lo prefiere', 'Aumentar velocidad', 'Ignorar', 'Nada'], 0, 'Cuida a personas con sensibilidad vestibular.')
+                    ]},
+                    { id: 'hc-8-4', title: 'Buenas prácticas UI y modo oscuro', icon: '🏆', xp: 50, exercises: [
+                        mcq('¿Qué detecta el modo oscuro del sistema en CSS?', '@media (_____-color-scheme: dark)', ['prefers', 'system', 'auto', 'mode'], 0, 'Adapta los colores automáticamente.'),
+                        fill('Desenfoque de fondo estilo cristal:', '', ': blur(10px);', 'backdrop-filter', 'propiedad', 'backdrop-filter crea efecto glassmorphism.'),
+                        blk('Asegura foco visible y limpio', ['button:focus-visible {', 'outline: 3px solid #5B4DFF;', '}'], ['button:focus-visible {', 'outline: 3px solid #5B4DFF;', '}'], 'Solo se muestra al navegar con teclado.'),
+                        dbg('Checklist final de UI:', 'Botón diminuto de 12x12px en móvil', ['Asegurar área táctil cómoda (min ~44px)', 'Quitar texto', 'Usar borde rojo', 'Nada'], 0, 'Facilita el toque en pantallas táctiles.')
+                    ]}
+                ]}
+            ]
+        };
+
+        /* =========================================================
+           3. ESTADO GLOBAL Y PERSISTENCIA (MIGRACIÓN SUAVE)
+           ========================================================= */
+        const STORAGE_KEY = 'kodolab_state_v1';
+        const LEGACY_KEY = 'codelingo_v2_state';
+        let state = {
+            currentLang: 'python',
+            streak: 1,
+            hearts: 5,
+            dailyXp: 0,
+            soundOn: true,
+            darkMode: false,
+            progress: {
+                python: { xp: 0, completed: [] },
+                javascript: { xp: 0, completed: [] },
+                sql: { xp: 0, completed: [] },
+                htmlcss: { xp: 0, completed: [] }
+            }
+        };
+
+        function getTotalXp() {
+            return Object.values(state.progress).reduce((sum, p) => sum + (p.xp || 0), 0);
+        }
+
+        function getTotalCompleted() {
+            return Object.values(state.progress).reduce((sum, p) => sum + (p.completed ? p.completed.length : 0), 0);
+        }
+
+        function getAllLessons(langId) {
+            return (CURRICULUM[langId] || []).flatMap(u => u.lessons);
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed, progress: { ...state.progress, ...(parsed.progress || {}) } };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                }
+            } catch (e) {}
+            applyTheme();
+            updateHeaderAndStats();
+        }
+
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            updateHeaderAndStats();
+        }
+
+        function applyTheme() {
+            if (state.darkMode) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('btn-theme').textContent = '☀️';
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('btn-theme').textContent = '🌙';
+            }
+            document.getElementById('btn-sound').textContent = state.soundOn ? '🔊' : '🔇';
+        }
+
+        function toggleTheme() { state.darkMode = !state.darkMode; applyTheme(); saveState(); }
+        function toggleSound() { state.soundOn = !state.soundOn; applyTheme(); saveState(); }
+
+        function updateHeaderAndStats() {
+            const lang = LANGUAGES[state.currentLang];
+            document.getElementById('header-lang-icon').textContent = lang.icon;
+            document.getElementById('header-lang-name').textContent = lang.name;
+            document.getElementById('stat-streak').textContent = state.streak;
+            document.getElementById('stat-xp').textContent = getTotalXp();
+            document.getElementById('stat-hearts').textContent = state.hearts;
+            document.getElementById('lesson-hearts').textContent = state.hearts;
+        }
+
+        /* =========================================================
+           4. SONIDOS SINTETIZADOS (Tone.js)
+           ========================================================= */
+        let synth = null;
+        function playSound(type) {
+            if (!state.soundOn || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                if (!synth) synth = new Tone.Synth().toDestination();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease('C5', '0.1', Tone.now());
+                    synth.triggerAttackRelease('E5', '0.1', Tone.now() + 0.08);
+                    synth.triggerAttackRelease('G5', '0.16', Tone.now() + 0.16);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease('E3', '0.14', Tone.now());
+                    synth.triggerAttackRelease('C3', '0.22', Tone.now() + 0.12);
+                } else if (type === 'complete') {
+                    ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => synth.triggerAttackRelease(n, '0.16', Tone.now() + i * 0.1));
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease('A4', '0.04');
+                }
+            } catch (e) {}
+        }
+
+        /* =========================================================
+           5. SELECTOR DE LENGUAJE (MODAL)
+           ========================================================= */
+        function openLangModal() {
+            const grid = document.getElementById('lang-modal-grid');
+            grid.innerHTML = '';
+            Object.values(LANGUAGES).forEach(lang => {
+                const prog = state.progress[lang.id] || { xp: 0, completed: [] };
+                const total = getAllLessons(lang.id).length;
+                const pct = Math.round((prog.completed.length / total) * 100);
+                const isSelected = state.currentLang === lang.id;
+
+                const card = document.createElement('button');
+                card.className = `btn-3d text-left p-4 rounded-2xl border-2 transition flex flex-col gap-2 ${
+                    isSelected
+                        ? `${lang.borderClass} bg-kodoBg dark:bg-slate-700/60 shadow-warm`
+                        : 'border-kodoBorder dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-kodoBg dark:hover:bg-slate-700/40 shadow-warm'
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-3xl">${lang.icon}</span>
+                        ${isSelected ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-lg text-white ${lang.color}">Activo</span>` : `<span class="text-xs font-extrabold text-slate-400">${prog.xp} XP</span>`}
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-base">${lang.name}</div>
+                        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">${lang.desc}</div>
+                    </div>
+                    <div class="w-full h-2 bg-[#E6E2D8] dark:bg-slate-700 rounded-full overflow-hidden mt-1">
+                        <div class="h-full ${lang.color}" style="width: ${pct}%"></div>
+                    </div>
+                    <div class="text-[11px] font-bold text-slate-400">${prog.completed.length}/${total} lecciones</div>
+                `;
+                card.onclick = () => selectLanguage(lang.id);
+                grid.appendChild(card);
+            });
+            document.getElementById('lang-modal').classList.remove('hidden');
+        }
+
+        function closeLangModal() {
+            document.getElementById('lang-modal').classList.add('hidden');
+        }
+
+        function selectLanguage(langId) {
+            playSound('click');
+            state.currentLang = langId;
+            saveState();
+            closeLangModal();
+            renderPath();
+            setupLabForLanguage();
+            renderProfile();
+        }
+
+        /* =========================================================
+           6. NAVEGACIÓN ENTRE PESTAÑAS
+           ========================================================= */
+        function switchTab(tab) {
+            playSound('click');
+            const sections = { path: 'view-path', lab: 'view-lab', profile: 'view-profile' };
+            const navs = { path: 'nav-path', lab: 'nav-lab', profile: 'nav-profile' };
+            const activeStyles = {
+                path: 'border-kodoPrimary bg-indigo-50 dark:bg-indigo-950/50 text-kodoPrimary',
+                lab: 'border-kodoTeal bg-teal-50 dark:bg-teal-950/50 text-kodoTeal',
+                profile: 'border-kodoCoral bg-orange-50 dark:bg-orange-950/50 text-kodoCoral'
+            };
+
+            Object.keys(sections).forEach(k => {
+                document.getElementById(sections[k]).classList.toggle('hidden', k !== tab);
+                document.getElementById(navs[k]).className = `flex flex-col sm:flex-row items-center gap-1 sm:gap-2 px-4 py-2 rounded-2xl font-extrabold text-xs sm:text-sm border-2 transition ${
+                    k === tab ? activeStyles[k] : 'border-transparent text-slate-500 hover:bg-kodoBg dark:hover:bg-slate-800'
+                }`;
+            });
+
+            if (tab === 'lab') setupLabForLanguage();
+            if (tab === 'profile') renderProfile();
+        }
+
+        /* =========================================================
+           7. RENDERIZADO DEL MAPA DE RUTA (PATH)
+           ========================================================= */
+        function renderPath() {
+            const container = document.getElementById('view-path');
+            container.innerHTML = '';
+            const units = CURRICULUM[state.currentLang];
+            const completed = state.progress[state.currentLang].completed;
+            const allLessons = getAllLessons(state.currentLang);
+
+            let currentGlobalIdx = allLessons.findIndex(l => !completed.includes(l.id));
+            if (currentGlobalIdx === -1) currentGlobalIdx = allLessons.length;
+
+            const offsets = ['translate-x-0', '-translate-x-10 sm:-translate-x-14', 'translate-x-0', 'translate-x-10 sm:translate-x-14'];
+            let globalCounter = 0;
+
+            units.forEach((unit, uIdx) => {
+                const section = document.createElement('div');
+                section.className = 'flex flex-col items-center gap-6';
+
+                const banner = document.createElement('div');
+                banner.className = `w-full max-w-xl ${unit.color} ${unit.shadow} rounded-2xl p-4 sm:p-5 text-white flex items-center justify-between gap-4`;
+                banner.innerHTML = `
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold">${unit.title}</h2>
+                        <p class="text-white/90 text-xs sm:text-sm font-semibold mt-0.5">${unit.desc}</p>
+                    </div>
+                    <span class="hidden sm:inline-flex px-3 py-1.5 bg-white/20 rounded-xl text-xs font-extrabold uppercase">Unidad ${uIdx + 1}</span>
+                `;
+                section.appendChild(banner);
+
+                const pathWrap = document.createElement('div');
+                pathWrap.className = 'flex flex-col items-center gap-7 py-2 w-full';
+
+                unit.lessons.forEach((lesson, idx) => {
+                    const gIdx = globalCounter++;
+                    const isCompleted = completed.includes(lesson.id);
+                    const isCurrent = gIdx === currentGlobalIdx;
+                    const isLocked = gIdx > currentGlobalIdx;
+
+                    const nodeHolder = document.createElement('div');
+                    nodeHolder.className = `relative flex flex-col items-center ${offsets[idx % offsets.length]}`;
+
+                    if (isCurrent) {
+                        nodeHolder.innerHTML += `<div class="animate-float mb-2 bg-white dark:bg-slate-800 border-2 border-kodoBorder dark:border-slate-700 text-kodoPrimary font-extrabold text-xs px-3 py-1 rounded-xl shadow-sm uppercase tracking-wider">¡EMPEZAR!</div>`;
+                    }
+
+                    const btn = document.createElement('button');
+                    if (isCompleted) {
+                        btn.className = 'btn-3d w-20 h-20 rounded-full bg-kodoAmber shadow-node-done text-white flex items-center justify-center text-3xl relative border-4 border-white dark:border-slate-900';
+                        btn.innerHTML = `<span>${lesson.icon}</span><span class="absolute -bottom-1 -right-1 w-7 h-7 bg-kodoSuccess rounded-full border-2 border-white flex items-center justify-center text-xs font-extrabold">✓</span>`;
+                        btn.onclick = () => startLesson(lesson.id);
+                    } else if (isCurrent) {
+                        btn.className = 'btn-3d w-20 h-20 rounded-full bg-kodoPrimary shadow-node-active text-white flex items-center justify-center text-3xl relative border-4 border-white dark:border-slate-900';
+                        btn.innerHTML = `<span class="absolute inset-0 rounded-full bg-kodoPrimary animate-pulse-ring -z-10"></span><span>${lesson.icon}</span>`;
+                        btn.onclick = () => startLesson(lesson.id);
+                    } else {
+                        btn.className = 'w-20 h-20 rounded-full bg-[#ECE8DE] dark:bg-slate-700 shadow-node-locked text-slate-400 flex items-center justify-center text-2xl cursor-not-allowed border-4 border-white dark:border-slate-900';
+                        btn.innerHTML = `<span>🔒</span>`;
+                        btn.disabled = true;
+                    }
+
+                    const label = document.createElement('span');
+                    label.className = `mt-2 text-xs sm:text-sm font-extrabold text-center max-w-[140px] leading-tight ${isLocked ? 'text-slate-400' : 'text-slate-700 dark:text-slate-200'}`;
+                    label.textContent = lesson.title;
+
+                    nodeHolder.appendChild(btn);
+                    nodeHolder.appendChild(label);
+                    pathWrap.appendChild(nodeHolder);
+                });
+
+                section.appendChild(pathWrap);
+                container.appendChild(section);
+            });
+        }
+
+        /* =========================================================
+           8. MOTOR DE LECCIONES INTERACTIVAS
+           ========================================================= */
+        let activeLesson = null, currentExIndex = 0, correctCount = 0, totalAttempts = 0, isAnswered = false, userAnswer = null;
+
+        function startLesson(lessonId) {
+            if (state.hearts <= 0) { openHeartsModal(); return; }
+            activeLesson = getAllLessons(state.currentLang).find(l => l.id === lessonId);
+            if (!activeLesson) return;
+            currentExIndex = 0; correctCount = 0; totalAttempts = 0; isAnswered = false; userAnswer = null;
+            playSound('click');
+            document.getElementById('lesson-overlay').classList.remove('hidden');
+            updateHeaderAndStats();
+            renderExercise();
+        }
+
+        function exitLesson() {
+            document.getElementById('lesson-overlay').classList.add('hidden');
+            activeLesson = null;
+        }
+
+        function setCheckButtonEnabled(enabled) {
+            const btn = document.getElementById('btn-check');
+            btn.disabled = !enabled;
+            btn.className = enabled
+                ? 'w-full sm:w-auto btn-3d bg-kodoPrimary hover:bg-kodoPrimary/90 text-white font-extrabold px-10 py-3.5 rounded-2xl shadow-primary uppercase tracking-wider text-sm sm:text-base transition cursor-pointer'
+                : 'w-full sm:w-auto btn-3d bg-[#E6E2D8] dark:bg-slate-800 text-slate-400 font-extrabold px-10 py-3.5 rounded-2xl uppercase tracking-wider text-sm sm:text-base transition cursor-not-allowed';
+        }
+
+        function renderExercise() {
+            isAnswered = false; userAnswer = null;
+            document.getElementById('lesson-footer').className = 'border-t-2 border-kodoBorder dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-4 sm:py-5 transition-colors duration-200';
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('btn-skip').classList.remove('hidden');
+            document.getElementById('btn-check').textContent = 'COMPROBAR';
+            setCheckButtonEnabled(false);
+
+            document.getElementById('lesson-progress-bar').style.width = `${(currentExIndex / activeLesson.exercises.length) * 100}%`;
+            const ex = activeLesson.exercises[currentExIndex];
+            const container = document.getElementById('exercise-container');
+            container.innerHTML = '';
+
+            const badgeLabels = { mcq: 'Opción múltiple', blocks: 'Constructor de código', fill: 'Completa el código', debug: 'Encuentra el error' };
+            const header = document.createElement('div');
+            header.innerHTML = `<span class="inline-block text-xs font-extrabold uppercase tracking-wider text-kodoPrimary mb-2">${badgeLabels[ex.type]}</span><h2 class="text-2xl sm:text-3xl font-extrabold leading-snug">${ex.prompt}</h2>`;
+            container.appendChild(header);
+
+            if (ex.code) {
+                const pre = document.createElement('pre');
+                pre.className = 'bg-[#161622] text-indigo-200 font-mono text-sm sm:text-base p-4 rounded-2xl border-2 border-slate-800 overflow-x-auto leading-relaxed';
+                pre.textContent = ex.code;
+                container.appendChild(pre);
+            }
+
+            if (ex.type === 'mcq' || ex.type === 'debug') {
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                ex.options.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'opt-btn btn-3d text-left p-4 rounded-2xl border-2 border-kodoBorder dark:border-slate-700 bg-white dark:bg-slate-800 font-bold text-base shadow-warm hover:bg-indigo-50/40 dark:hover:bg-slate-700/70 transition flex items-center gap-3';
+                    btn.innerHTML = `<span class="w-7 h-7 rounded-lg border-2 border-kodoBorder dark:border-slate-600 text-xs font-extrabold flex items-center justify-center shrink-0">${i + 1}</span><span>${opt}</span>`;
+                    btn.onclick = () => {
+                        if (isAnswered) return;
+                        playSound('click');
+                        userAnswer = i;
+                        document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('border-kodoPrimary', 'bg-indigo-50', 'dark:bg-indigo-950/50', 'text-kodoPrimary'));
+                        btn.classList.add('border-kodoPrimary', 'bg-indigo-50', 'dark:bg-indigo-950/50', 'text-kodoPrimary');
+                        setCheckButtonEnabled(true);
+                    };
+                    grid.appendChild(btn);
+                });
+                container.appendChild(grid);
+            } else if (ex.type === 'blocks') {
+                userAnswer = [];
+                const dropZone = document.createElement('div');
+                dropZone.className = 'min-h-[68px] p-3 rounded-2xl border-2 border-dashed border-[#CFC9BA] dark:border-slate-600 bg-white/80 dark:bg-slate-800/50 flex flex-wrap gap-2 items-center';
+                const pool = document.createElement('div');
+                pool.className = 'flex flex-wrap gap-2.5 justify-center pt-2';
+                const tokenState = ex.tokens.map((t, idx) => ({ id: idx, text: t, used: false }));
+
+                function renderBlocks() {
+                    dropZone.innerHTML = ''; pool.innerHTML = '';
+                    userAnswer.forEach((item, pos) => {
+                        const chip = document.createElement('button');
+                        chip.className = 'btn-3d btn-3d-sm font-mono font-bold text-sm sm:text-base px-4 py-2 rounded-xl border-2 border-kodoPrimary bg-indigo-50 dark:bg-indigo-950 text-kodoPrimary shadow-primary';
+                        chip.textContent = item.text;
+                        chip.onclick = () => {
+                            if (isAnswered) return;
+                            playSound('click');
+                            tokenState[item.id].used = false;
+                            userAnswer.splice(pos, 1);
+                            renderBlocks();
+                            setCheckButtonEnabled(userAnswer.length > 0);
+                        };
+                        dropZone.appendChild(chip);
+                    });
+                    tokenState.forEach(item => {
+                        const chip = document.createElement('button');
+                        chip.textContent = item.text;
+                        if (item.used) {
+                            chip.className = 'font-mono font-bold text-sm sm:text-base px-4 py-2 rounded-xl border-2 border-kodoBorder dark:border-slate-700 bg-[#EAE6DC] dark:bg-slate-800 text-transparent cursor-default';
+                            chip.disabled = true;
+                        } else {
+                            chip.className = 'btn-3d btn-3d-sm font-mono font-bold text-sm sm:text-base px-4 py-2 rounded-xl border-2 border-kodoBorder dark:border-slate-600 bg-white dark:bg-slate-800 shadow-warm hover:bg-indigo-50/40';
+                            chip.onclick = () => {
+                                if (isAnswered) return;
+                                playSound('click');
+                                item.used = true;
+                                userAnswer.push(item);
+                                renderBlocks();
+                                setCheckButtonEnabled(userAnswer.length > 0);
+                            };
+                        }
+                        pool.appendChild(chip);
+                    });
+                }
+                container.appendChild(dropZone);
+                container.appendChild(pool);
+                renderBlocks();
+            } else if (ex.type === 'fill') {
+                const editor = document.createElement('div');
+                editor.className = 'bg-[#161622] text-indigo-200 font-mono text-base sm:text-lg p-5 rounded-2xl border-2 border-slate-800 flex flex-wrap items-center gap-1';
+                if (ex.before) { const s = document.createElement('span'); s.textContent = ex.before; editor.appendChild(s); }
+                const input = document.createElement('input');
+                input.type = 'text'; input.placeholder = ex.placeholder || '...'; input.autocomplete = 'off';
+                input.className = 'bg-slate-800 text-amber-300 border-b-2 border-kodoPrimary px-2 py-1 rounded-md w-36 focus:outline-none focus:bg-slate-700 font-mono';
+                input.oninput = e => { userAnswer = e.target.value.trim(); setCheckButtonEnabled(userAnswer.length > 0); };
+                input.onkeydown = e => { if (e.key === 'Enter' && userAnswer && !isAnswered) handleCheckOrContinue(); };
+                editor.appendChild(input);
+                if (ex.after) { const s = document.createElement('span'); s.textContent = ex.after; editor.appendChild(s); }
+                container.appendChild(editor);
+                setTimeout(() => input.focus(), 50);
+            }
+        }
+
+        function handleCheckOrContinue() { if (!isAnswered) checkAnswer(); else nextExercise(); }
+        function skipExercise() { if (!isAnswered) nextExercise(); }
+
+        function checkAnswer() {
+            const ex = activeLesson.exercises[currentExIndex];
+            let isCorrect = false, expectedText = '';
+            if (ex.type === 'mcq' || ex.type === 'debug') {
+                isCorrect = userAnswer === ex.answer;
+                expectedText = ex.options[ex.answer];
+            } else if (ex.type === 'blocks') {
+                isCorrect = userAnswer.map(i => i.text).join(' ') === ex.answer.join(' ');
+                expectedText = ex.answer.join(' ');
+            } else if (ex.type === 'fill') {
+                isCorrect = (userAnswer || '').toLowerCase() === ex.answer.toLowerCase();
+                expectedText = ex.answer;
+            }
+
+            isAnswered = true; totalAttempts++;
+            const footer = document.getElementById('lesson-footer');
+            document.getElementById('btn-skip').classList.add('hidden');
+            document.getElementById('feedback-box').classList.remove('hidden');
+            const btnCheck = document.getElementById('btn-check');
+            btnCheck.textContent = 'CONTINUAR';
+
+            if (isCorrect) {
+                correctCount++; playSound('correct');
+                footer.className = 'border-t-2 border-emerald-300 bg-emerald-100 dark:bg-emerald-950/90 text-emerald-900 dark:text-emerald-100 px-4 py-4 sm:py-5 animate-slide-up';
+                document.getElementById('feedback-icon').textContent = '🎉';
+                document.getElementById('feedback-title').textContent = '¡Excelente!';
+                document.getElementById('feedback-text').textContent = ex.explanation;
+                btnCheck.className = 'w-full sm:w-auto btn-3d bg-kodoSuccess text-white font-extrabold px-10 py-3.5 rounded-2xl shadow-success uppercase tracking-wider text-sm sm:text-base cursor-pointer';
+            } else {
+                playSound('wrong');
+                state.hearts = Math.max(0, state.hearts - 1);
+                saveState();
+                footer.className = 'border-t-2 border-rose-300 bg-rose-100 dark:bg-rose-950/90 text-rose-900 dark:text-rose-100 px-4 py-4 sm:py-5 animate-slide-up';
+                document.getElementById('feedback-icon').textContent = '❌';
+                document.getElementById('feedback-title').textContent = 'No exactamente...';
+                document.getElementById('feedback-text').textContent = `Solución: ${expectedText}. ${ex.explanation}`;
+                btnCheck.className = 'w-full sm:w-auto btn-3d bg-kodoError text-white font-extrabold px-10 py-3.5 rounded-2xl shadow-error uppercase tracking-wider text-sm sm:text-base cursor-pointer';
+                document.getElementById('exercise-container').classList.add('animate-shake');
+                setTimeout(() => document.getElementById('exercise-container').classList.remove('animate-shake'), 350);
+                if (state.hearts === 0) setTimeout(() => document.getElementById('no-hearts-modal').classList.remove('hidden'), 500);
+            }
+        }
+
+        function nextExercise() {
+            if (state.hearts <= 0) { document.getElementById('no-hearts-modal').classList.remove('hidden'); return; }
+            currentExIndex++;
+            if (currentExIndex < activeLesson.exercises.length) renderExercise();
+            else completeLesson();
+        }
+
+        function completeLesson() {
+            playSound('complete');
+            const langProg = state.progress[state.currentLang];
+            const firstTime = !langProg.completed.includes(activeLesson.id);
+            const earnedXp = firstTime ? activeLesson.xp : Math.round(activeLesson.xp / 2);
+            langProg.xp += earnedXp;
+            state.dailyXp += earnedXp;
+            if (firstTime) langProg.completed.push(activeLesson.id);
+            saveState();
+
+            const acc = totalAttempts > 0 ? Math.round((correctCount / totalAttempts) * 100) : 100;
+            document.getElementById('complete-xp').textContent = `+${earnedXp}`;
+            document.getElementById('complete-acc').textContent = `${acc}%`;
+            document.getElementById('complete-subtitle').textContent = `Completaste "${activeLesson.title}" (${LANGUAGES[state.currentLang].name})`;
+            document.getElementById('lesson-overlay').classList.add('hidden');
+            document.getElementById('complete-overlay').classList.remove('hidden');
+            launchConfetti();
+        }
+
+        function finishLessonToMap() {
+            document.getElementById('complete-overlay').classList.add('hidden');
+            renderPath();
+            renderProfile();
+        }
+
+        /* =========================================================
+           9. LABORATORIO ADAPTATIVO (Python / JS / SQL / HTML+CSS)
+           ========================================================= */
+        const LAB_TEMPLATES = {
+            python: [
+                { label: '👋 Hola Mundo', code: 'nombre = "KodoLab"\nprint("¡Hola, " + nombre + "!")\nprint("Listo para programar")' },
+                { label: '🧮 Calculadora', code: 'a = 20\nb = 5\nprint("Suma:", a + b)\nprint("División:", a / b)' },
+                { label: '🔁 Tabla del 7', code: 'for i in range(1, 6):\n    print("7 x", i, "=", 7 * i)' },
+                { label: '🔀 Edad', code: 'edad = 19\nif edad >= 18:\n    print("Mayor de edad")\nelse:\n    print("Menor de edad")' },
+                { label: '📊 Presupuesto', code: 'ingresos = 1200\ngastos = 450\nahorro = ingresos - gastos\nprint("Saldo disponible:", ahorro)\nif ahorro >= 500:\n    print("¡Excelente meta de ahorro!")' }
+            ],
+            javascript: [
+                { label: '📢 Hola JS', code: 'const curso = "JavaScript";\nconsole.log(`¡Hola desde ${curso}!`);' },
+                { label: '🏹 Función flecha', code: 'const sumar = (a, b) => a + b;\nconsole.log("Resultado:", sumar(12, 8));' },
+                { label: '📋 Array .map()', code: 'const nums = [1, 2, 3, 4];\nconsole.log(nums.map(n => n * 10));' },
+                { label: '🔁 Bucle for', code: 'for (let i = 1; i <= 5; i++) {\n  console.log("Paso", i);\n}' },
+                { label: '🎒 Closure contador', code: 'function crearContador() {\n  let c = 0;\n  return () => ++c;\n}\nconst contar = crearContador();\nconsole.log(contar(), contar(), contar());' }
+            ],
+            sql: [
+                { label: '👥 Todos los usuarios', code: 'SELECT * FROM usuarios;' },
+                { label: '🏙️ Filtrar Madrid', code: "SELECT nombre, edad FROM usuarios WHERE ciudad = 'Madrid';" },
+                { label: '📦 Ordenar productos', code: 'SELECT nombre, precio FROM productos ORDER BY precio DESC LIMIT 3;' },
+                { label: '🔢 Contar ventas', code: 'SELECT COUNT(*) FROM ventas;' },
+                { label: '💰 Ventas mayores a 40', code: 'SELECT usuario, producto, total FROM ventas WHERE total > 40 ORDER BY total DESC;' }
+            ],
+            htmlcss: [
+                { label: '🪪 Tarjeta perfil', code: '<style>\n  body { font-family: sans-serif; display: flex; justify-content: center; padding: 30px; background: #F8F7F4; }\n  .card { background: white; padding: 24px; border-radius: 16px; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.08); width: 220px; border: 2px solid #E6E2D8; }\n  button { background: #5B4DFF; color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: bold; cursor: pointer; }\n</style>\n<div class="card">\n  <h2>¡Hola! 👋</h2>\n  <p>Aprendiendo en KodoLab</p>\n  <button>Seguir</button>\n</div>' },
+                { label: '🔘 Botón moderno', code: '<style>\n  body { display: flex; justify-content: center; align-items: center; height: 220px; margin: 0; background: #F8F7F4; }\n  .btn { background: #FF6B4A; color: white; padding: 14px 28px; border: none; border-radius: 14px; font-size: 16px; font-weight: bold; box-shadow: 0 4px 0 #D64A2B; cursor: pointer; transition: 0.1s; }\n  .btn:hover { opacity: 0.92; }\n</style>\n<button class="btn">¡Clic aquí!</button>' },
+                { label: '⊞ Grid de cajas', code: '<style>\n  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; font-family: sans-serif; }\n  .box { background: #7C3AED; color: white; padding: 24px; border-radius: 12px; text-align: center; font-weight: bold; }\n</style>\n<div class="grid">\n  <div class="box">1</div><div class="box">2</div>\n  <div class="box">3</div><div class="box">4</div>\n</div>' },
+                { label: '📝 Lista bonita', code: '<style>\n  body { font-family: sans-serif; padding: 20px; background: #F8F7F4; }\n  ul { list-style: none; padding: 0; }\n  li { background: #EEF2FF; margin-bottom: 8px; padding: 10px 14px; border-radius: 8px; font-weight: bold; color: #4135C4; }\n</style>\n<h3>Mis metas</h3>\n<ul>\n  <li>✅ Aprender HTML</li>\n  <li>✅ Dominar CSS</li>\n  <li>🚀 Crear mi web</li>\n</ul>' },
+                { label: '✨ Animación pulso', code: '<style>\n  body { display:flex; justify-content:center; align-items:center; height:220px; margin:0; background:#F8F7F4; font-family:sans-serif; }\n  @keyframes pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }\n  .badge { background:#0D9488; color:white; padding:16px 28px; border-radius:999px; font-weight:bold; animation: pulso 1.8s infinite; }\n</style>\n<div class="badge">🚀 KodoLab UI</div>' }
+            ]
+        };
+
+        /* Base de datos SQL simulada en memoria */
+        const SQL_DB = {
+            usuarios: [
+                { id: 1, nombre: 'Ana', ciudad: 'Madrid', edad: 24 },
+                { id: 2, nombre: 'Luis', ciudad: 'Bogotá', edad: 29 },
+                { id: 3, nombre: 'Marta', ciudad: 'Madrid', edad: 21 },
+                { id: 4, nombre: 'Diego', ciudad: 'Caracas', edad: 27 }
+            ],
+            productos: [
+                { id: 1, nombre: 'Teclado', categoria: 'Hardware', precio: 45 },
+                { id: 2, nombre: 'Mouse', categoria: 'Hardware', precio: 25 },
+                { id: 3, nombre: 'Monitor', categoria: 'Pantallas', precio: 180 },
+                { id: 4, nombre: 'Auriculares', categoria: 'Audio', precio: 60 }
+            ],
+            ventas: [
+                { id: 1, usuario: 'Ana', producto: 'Teclado', total: 45 },
+                { id: 2, usuario: 'Luis', producto: 'Monitor', total: 180 },
+                { id: 3, usuario: 'Marta', producto: 'Mouse', total: 25 },
+                { id: 4, usuario: 'Ana', producto: 'Auriculares', total: 60 }
+            ]
+        };
+
+        function setupLabForLanguage() {
+            const lang = LANGUAGES[state.currentLang];
+            document.getElementById('lab-banner').className = `bg-gradient-to-r ${lang.bannerGrad} rounded-2xl p-5 text-white shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4`;
+            document.getElementById('lab-title').textContent = `🧪 Laboratorio ${lang.name}`;
+            document.getElementById('lab-filename').textContent = lang.file;
+            document.getElementById('lab-help').innerHTML = `<h3 class="font-extrabold ${lang.textClass} mb-1">💡 Ayuda rápida (${lang.name}):</h3><p class="text-slate-600 dark:text-slate-300 font-semibold">${lang.help}</p>`;
+
+            const isHtml = state.currentLang === 'htmlcss';
+            document.getElementById('lab-output').classList.toggle('hidden', isHtml);
+            document.getElementById('lab-iframe').classList.toggle('hidden', !isHtml);
+            document.getElementById('lab-output-label').textContent = isHtml ? 'Vista previa en vivo' : (state.currentLang === 'sql' ? 'Resultado (Tabla SQL)' : 'Salida (Consola)');
+
+            const chWrap = document.getElementById('lab-challenges');
+            chWrap.innerHTML = '';
+            const templates = LAB_TEMPLATES[state.currentLang];
+            templates.forEach(t => {
+                const b = document.createElement('button');
+                b.className = 'btn-3d btn-3d-sm bg-white dark:bg-slate-800 border-2 border-kodoBorder dark:border-slate-700 hover:border-kodoPrimary px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-warm transition';
+                b.textContent = t.label;
+                b.onclick = () => {
+                    playSound('click');
+                    document.getElementById('lab-editor').value = t.code;
+                    if (isHtml) runLabCode();
+                };
+                chWrap.appendChild(b);
+            });
+            document.getElementById('lab-editor').value = templates[0].code;
+            if (isHtml) runLabCode();
+            else clearLabOutput();
+        }
+
+        function clearLabEditor() { document.getElementById('lab-editor').value = ''; }
+        function clearLabOutput() {
+            document.getElementById('lab-output').innerHTML = '<span class="text-slate-400 italic">Presiona "EJECUTAR" para ver el resultado...</span>';
+            document.getElementById('lab-iframe').srcdoc = '';
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function runLabCode() {
+            playSound('click');
+            const code = document.getElementById('lab-editor').value;
+            const outEl = document.getElementById('lab-output');
+
+            if (state.currentLang === 'htmlcss') {
+                document.getElementById('lab-iframe').srcdoc = code;
+                return;
+            }
+
+            if (state.currentLang === 'javascript') {
+                const logs = [];
+                const fakeConsole = { log: (...a) => logs.push(a.map(x => typeof x === 'object' ? JSON.stringify(x) : String(x)).join(' ')) };
+                try {
+                    new Function('console', code)(fakeConsole);
+                    outEl.innerHTML = logs.length
+                        ? logs.map(l => `<div class="text-emerald-300">&gt; ${escapeHtml(l)}</div>`).join('')
+                        : '<span class="text-slate-400 italic">(Ejecutado sin salida. Usa console.log().)</span>';
+                } catch (err) {
+                    outEl.innerHTML = `<div class="text-rose-400 font-bold">Error JS: ${escapeHtml(err.message)}</div>`;
+                }
+                return;
+            }
+
+            if (state.currentLang === 'sql') {
+                runSqlQuery(code, outEl);
+                return;
+            }
+
+            // Python ligero
+            const logs = [];
+            const fakePrint = (...a) => logs.push(a.join(' '));
+            try {
+                const lines = code.split('\n');
+                let jsLines = [], indentStack = [0];
+                for (let raw of lines) {
+                    const trimmed = raw.trim();
+                    if (!trimmed || trimmed.startsWith('#')) continue;
+                    const indent = raw.search(/\S/);
+                    while (indentStack.length > 1 && indent < indentStack[indentStack.length - 1]) {
+                        jsLines.push('}'); indentStack.pop();
+                    }
+                    let line = trimmed;
+                    if (/^if\s+(.+):$/.test(line)) { jsLines.push(`if (${line.replace(/^if\s+(.+):$/, '$1')}) {`); indentStack.push(indent + 4); }
+                    else if (/^elif\s+(.+):$/.test(line)) { jsLines.push(`} else if (${line.replace(/^elif\s+(.+):$/, '$1')}) {`); }
+                    else if (/^else\s*:$/.test(line)) { jsLines.push('} else {'); }
+                    else if (/^for\s+(\w+)\s+in\s+range\(([^)]+)\):$/.test(line)) {
+                        const [, v, rng] = line.match(/^for\s+(\w+)\s+in\s+range\(([^)]+)\):$/);
+                        const p = rng.split(',').map(s => s.trim());
+                        jsLines.push(`for (let ${v} = ${p.length === 2 ? p[0] : '0'}; ${v} < ${p.length === 2 ? p[1] : p[0]}; ${v}++) {`);
+                        indentStack.push(indent + 4);
+                    } else if (/^[a-zA-Z_]\w*\s*=[^=]/.test(line)) { jsLines.push(`var ${line};`); }
+                    else { jsLines.push(`${line};`); }
+                }
+                while (indentStack.length > 1) { jsLines.push('}'); indentStack.pop(); }
+                const finalJs = jsLines.join('\n').replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false');
+                new Function('print', finalJs)(fakePrint);
+                outEl.innerHTML = logs.length
+                    ? logs.map(l => `<div class="text-emerald-300">&gt; ${escapeHtml(l)}</div>`).join('')
+                    : '<span class="text-slate-400 italic">(Ejecutado sin salida. Usa print().)</span>';
+            } catch (err) {
+                outEl.innerHTML = `<div class="text-rose-400 font-bold">Error de sintaxis: ${escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        function runSqlQuery(raw, outEl) {
+            const q = raw.trim().replace(/;+$/, '');
+            const m = q.match(/^SELECT\s+(.+?)\s+FROM\s+(\w+)(?:\s+WHERE\s+(.+?))?(?:\s+ORDER\s+BY\s+(\w+)(?:\s+(ASC|DESC))?)?(?:\s+LIMIT\s+(\d+))?$/i);
+            if (!m) {
+                outEl.innerHTML = '<div class="text-rose-400 font-bold">Consulta no reconocida. Usa: SELECT columnas FROM tabla [WHERE ...] [ORDER BY ...] [LIMIT n]</div>';
+                return;
+            }
+            const [, colsRaw, tableName, whereClause, orderCol, orderDir, limitRaw] = m;
+            const table = SQL_DB[tableName.toLowerCase()];
+            if (!table) {
+                outEl.innerHTML = `<div class="text-rose-400 font-bold">La tabla "${escapeHtml(tableName)}" no existe. Tablas: usuarios, productos, ventas.</div>`;
+                return;
+            }
+            let rows = [...table];
+            if (whereClause) {
+                const wm = whereClause.match(/^(\w+)\s*(=|!=|>|<|>=|<=)\s*(.+)$/);
+                if (wm) {
+                    const [, col, op, valRaw] = wm;
+                    const val = isNaN(valRaw) ? valRaw.replace(/^['"]|['"]$/g, '') : Number(valRaw);
+                    rows = rows.filter(r => {
+                        const rv = r[col];
+                        if (op === '=') return String(rv).toLowerCase() === String(val).toLowerCase();
+                        if (op === '!=') return rv != val;
+                        if (op === '>') return rv > val;
+                        if (op === '<') return rv < val;
+                        if (op === '>=') return rv >= val;
+                        if (op === '<=') return rv <= val;
+                        return true;
+                    });
+                }
+            }
+            if (/^COUNT\(\*\)$/i.test(colsRaw.trim())) {
+                outEl.innerHTML = `<table class="w-full text-left border-collapse"><thead><tr><th class="border-b border-slate-700 p-2 text-indigo-300">COUNT(*)</th></tr></thead><tbody><tr><td class="p-2 font-bold text-emerald-300">${rows.length}</td></tr></tbody></table>`;
+                return;
+            }
+            if (orderCol) {
+                const dir = (orderDir || 'ASC').toUpperCase() === 'DESC' ? -1 : 1;
+                rows.sort((a, b) => (a[orderCol] > b[orderCol] ? dir : a[orderCol] < b[orderCol] ? -dir : 0));
+            }
+            if (limitRaw) rows = rows.slice(0, Number(limitRaw));
+
+            const cols = colsRaw.trim() === '*' ? Object.keys(table[0]) : colsRaw.split(',').map(c => c.trim());
+            const thead = cols.map(c => `<th class="border-b-2 border-slate-700 p-2 text-indigo-300 uppercase text-xs">${escapeHtml(c)}</th>`).join('');
+            const tbody = rows.map(r => `<tr>${cols.map(c => `<td class="border-b border-slate-800 p-2 text-slate-200">${escapeHtml(r[c] ?? '')}</td>`).join('')}</tr>`).join('');
+            outEl.innerHTML = `<table class="w-full text-left border-collapse font-mono text-xs sm:text-sm"><thead><tr>${thead}</tr></thead><tbody>${tbody || '<tr><td class="p-3 text-slate-400 italic" colspan="' + cols.length + '">Sin resultados</td></tr>'}</tbody></table>`;
+        }
+
+        /* =========================================================
+           10. PERFIL, INSIGNIAS Y PROGRESO
+           ========================================================= */
+        function renderProfile() {
+            const totalDone = getTotalCompleted();
+            const totalXp = getTotalXp();
+            document.getElementById('prof-streak').textContent = state.streak;
+            document.getElementById('prof-xp').textContent = totalXp;
+            document.getElementById('prof-lessons').textContent = totalDone;
+
+            const badges = [
+                { icon: '🌱', name: 'Aprendiz', req: '1 lección', unlocked: totalDone >= 1 },
+                { icon: '🧭', name: 'Explorador', req: '10 lecciones', unlocked: totalDone >= 10 },
+                { icon: '🏗️', name: 'Arquitecto', req: '32 lecciones', unlocked: totalDone >= 32 },
+                { icon: '👑', name: 'Maestro', req: '128 lecciones', unlocked: totalDone >= 128 }
+            ];
+            const badgesWrap = document.getElementById('profile-badges');
+            if (badgesWrap) {
+                badgesWrap.innerHTML = '';
+                badges.forEach(b => {
+                    const div = document.createElement('div');
+                    div.className = `rounded-2xl border-2 p-3 text-center transition ${
+                        b.unlocked
+                            ? 'border-kodoAmber bg-amber-50 dark:bg-amber-950/30'
+                            : 'border-kodoBorder dark:border-slate-700 bg-kodoBg/60 dark:bg-slate-900/40 opacity-60 grayscale'
+                    }`;
+                    div.innerHTML = `
+                        <div class="text-3xl mb-1">${b.icon}</div>
+                        <div class="font-extrabold text-sm">${b.name}</div>
+                        <div class="text-[11px] font-bold text-slate-500">${b.req}</div>
+                    `;
+                    badgesWrap.appendChild(div);
+                });
+            }
+
+            const goal = 50;
+            const pctGoal = Math.min(100, Math.round((state.dailyXp / goal) * 100));
+            document.getElementById('daily-goal-text').textContent = `${state.dailyXp} / ${goal} XP`;
+            document.getElementById('daily-goal-bar').style.width = `${pctGoal}%`;
+
+            const grid = document.getElementById('profile-languages');
+            grid.innerHTML = '';
+            Object.values(LANGUAGES).forEach(lang => {
+                const prog = state.progress[lang.id];
+                const total = getAllLessons(lang.id).length;
+                const pct = Math.round((prog.completed.length / total) * 100);
+                const card = document.createElement('div');
+                card.className = 'bg-white dark:bg-slate-800 border-2 border-kodoBorder dark:border-slate-700 rounded-2xl p-4 flex flex-col gap-3 shadow-sm';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-3xl">${lang.icon}</span>
+                            <div>
+                                <div class="font-extrabold">${lang.name}</div>
+                                <div class="text-xs font-bold text-slate-400">${prog.xp} XP</div>
+                            </div>
+                        </div>
+                        <button onclick="selectLanguage('${lang.id}'); switchTab('path');" class="btn-3d btn-3d-sm ${lang.color} text-white text-xs font-extrabold px-3 py-1.5 rounded-xl ${lang.shadow}">Practicar</button>
+                    </div>
+                    <div class="w-full h-3 bg-[#EAE6DC] dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full ${lang.color} transition-all duration-500" style="width: ${pct}%"></div>
+                    </div>
+                    <div class="flex justify-between text-xs font-bold text-slate-500">
+                        <span>${prog.completed.length} de ${total} lecciones</span>
+                        <span>${pct}%</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /* =========================================================
+           11. MODALES DE VIDAS & CONFETI
+           ========================================================= */
+        function openHeartsModal() { document.getElementById('modal-hearts-count').textContent = state.hearts; document.getElementById('hearts-modal').classList.remove('hidden'); }
+        function closeHeartsModal() { document.getElementById('hearts-modal').classList.add('hidden'); }
+        function refillHearts() { state.hearts = 5; saveState(); playSound('correct'); closeHeartsModal(); }
+        function refillHeartsAndContinue() { state.hearts = 5; saveState(); document.getElementById('no-hearts-modal').classList.add('hidden'); nextExercise(); }
+        function exitLessonFromModal() { document.getElementById('no-hearts-modal').classList.add('hidden'); exitLesson(); }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            const colors = ['#5B4DFF', '#FF6B4A', '#F59E0B', '#0D9488', '#7C3AED', '#10B981'];
+            const pieces = Array.from({ length: 85 }, () => ({
+                x: Math.random() * canvas.width, y: -20 - Math.random() * 100,
+                w: 8 + Math.random() * 6, h: 6 + Math.random() * 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: 3 + Math.random() * 5, vx: (Math.random() - 0.5) * 4, rot: Math.random() * 360
+            }));
+            let frames = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.y += p.vy; p.x += p.vx; p.rot += 5;
+                    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+                    ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                if (++frames < 120) requestAnimationFrame(draw);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            draw();
+        }
+
+        /* =========================================================
+           12. INICIALIZACIÓN
+           ========================================================= */
+        window.onload = function () {
+            loadState();
+            renderPath();
+            setupLabForLanguage();
+            renderProfile();
+        };
+    </script>
+</body>
+</html>
