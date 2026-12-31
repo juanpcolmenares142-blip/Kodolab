@@ -453,7 +453,7 @@
                     { id: 'py-2-3', title: 'Operadores lógicos y not', icon: '🚫', xp: 25, exercises: [
                         mcq('¿Qué devuelve not True?', 'print(not True)', ['True', 'False', 'None', 'Error'], 1, 'not invierte el valor booleano.'),
                         fill('Verifica si "a" NO está en la lista:', 'if "a" ', ' in lista:', 'not', 'clave', 'not in comprueba ausencia.'),
-                        blk('Invierte la bandera activo', ['if', 'not', 'activo', ':', '!'], ['if', 'not', 'activo', ':'], 'En Python se usa not, no !. '),
+                        blk('Invierte la bandera activo', ['if', 'not', 'activo', ':', '!'], ['if', 'not', 'activo', ':'], 'En Python se usa not, no !.'),
                         dbg('Corrige el operador:', 'if !listo:\n    print("Espera")', ['Usar not listo', 'Quitar :', 'Usar != listo', 'Nada'], 0, 'El operador ! no existe en Python para negar booleanos.')
                     ]},
                     { id: 'py-2-4', title: 'match/case y ternario', icon: '🧩', xp: 30, exercises: [
@@ -870,7 +870,7 @@
                         mcq('¿Qué comodín representa 0 o más caracteres?', "WHERE nombre LIKE 'A_____'", ['*', '%', '?', '#'], 1, '% coincide con cualquier secuencia de caracteres.'),
                         fill('Filtra nombres que empiezan con M:', "WHERE nombre ", " 'M%';", 'LIKE', 'clave', 'LIKE permite búsqueda por patrón.'),
                         blk('Busca correos de gmail', ['WHERE correo', 'LIKE', "'%@gmail.com';"], ['WHERE correo', 'LIKE', "'%@gmail.com';"], '% delante busca cualquier texto previo.'),
-                        dbg('Corrige el comodín:', "WHERE nombre LIKE 'A*';", ['Cambiar * por %', 'Usar =', 'Quitar comillas', 'Nada'], 0, 'En SQL el comodín es %, no *. ')
+                        dbg('Corrige el comodín:', "WHERE nombre LIKE 'A*';", ['Cambiar * por %', 'Usar =', 'Quitar comillas', 'Nada'], 0, 'En SQL el comodín es %, no *.' )
                     ]},
                     { id: 'sql-2-3', title: 'IN y NOT IN', icon: '📋', xp: 25, exercises: [
                         blk('Filtra usuarios de Madrid o Bogotá', ['WHERE ciudad', 'IN', "('Madrid', 'Bogotá');"], ['WHERE ciudad', 'IN', "('Madrid', 'Bogotá');"], 'IN reemplaza múltiples condiciones OR.'),
@@ -1053,7 +1053,7 @@
                     ]},
                     { id: 'hc-1-2', title: 'Títulos y jerarquía', icon: '📰', xp: 20, exercises: [
                         mcq('¿Qué etiqueta representa el título principal?', '_____Mi Sitio</_____>', ['<h1>', '<h6>', '<p>', '<title>'], 0, '<h1> es el encabezado de mayor jerarquía.'),
-                        fill('Cierra el título principal:', '<h1>Bienvenido', '', '</h1>', 'cierre', 'Las etiquetas de cierre llevan /.' ),
+                        fill('Cierra el título principal:', '<h1>Bienvenido', '', '</h1>', 'cierre', 'Las etiquetas de cierre llevan /.'),
                         blk('Crea un subtítulo h2', ['<h2>', 'Sección', '</h2>'], ['<h2>', 'Sección', '</h2>'], 'Respeta el orden h1 > h2 > h3.'),
                         dbg('Corrige SEO y semántica:', 'Usar 6 etiquetas <h1> para cambiar tamaño', ['Usar un solo <h1> y CSS para tamaño', 'Usar <p>', 'Quitar títulos', 'Nada'], 0, 'Los encabezados definen estructura, no estilo.')
                     ]},
@@ -1432,12 +1432,129 @@
         /* =========================================================
            7. RENDERIZADO DEL MAPA DE RUTA (PATH)
            ========================================================= */
+        function buildCourseOverviewHtml(langId, units) {
+            const lang = LANGUAGES[langId] || { name: 'este lenguaje', icon: '💻' };
+            const totalLessons = units.reduce((acc, u) => acc + (u.lessons ? u.lessons.length : 0), 0);
+            const totalExercises = units.reduce(
+                (acc, u) => acc + (u.lessons ? u.lessons.reduce((s, l) => s + (l.exercises ? l.exercises.length : 0), 0) : 0),
+                0
+            );
+
+            const exerciseGuides = [
+                { badge: 'Opción múltiple', desc: 'Evalúa conceptos clave, sintaxis y salida esperada de fragmentos de código.' },
+                { badge: 'Constructor de código', desc: 'Ordena bloques reales de sintaxis para armar instrucciones válidas paso a paso.' },
+                { badge: 'Completa el código', desc: 'Escribe la palabra clave, operador, etiqueta o valor exacto que falta en la línea.' },
+                { badge: 'Encuentra el error', desc: 'Analiza líneas con fallos comunes y selecciona cómo corregirlas antes de ejecutar.' }
+            ];
+
+            const unitsDetailHtml = units.map((unit, uIdx) => {
+                const lessonsListHtml = (unit.lessons || []).map((lesson, lIdx) => {
+                    const exCount = lesson.exercises ? lesson.exercises.length : 0;
+                    const exTopics = (lesson.exercises || []).map(ex => {
+                        if (ex.type === 'mcq') return `Pregunta: ${escapeHtml(ex.prompt)}`;
+                        if (ex.type === 'blocks') return `Armar bloques: ${escapeHtml(ex.prompt)}`;
+                        if (ex.type === 'fill') return `Completar: ${escapeHtml(ex.prompt)}`;
+                        if (ex.type === 'debug') return `Depurar: ${escapeHtml(ex.prompt)}`;
+                        return escapeHtml(ex.prompt || 'Práctica');
+                    });
+
+                    return `
+                        <li class="rounded-xl bg-kodoBg/80 dark:bg-slate-900/60 border border-kodoBorder dark:border-slate-700 p-3">
+                            <div class="flex items-center justify-between gap-2 font-extrabold text-xs sm:text-sm text-slate-800 dark:text-slate-100">
+                                <span>${lIdx + 1}. ${lesson.icon || '📘'} ${escapeHtml(lesson.title)}</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-kodoBorder dark:border-slate-700 text-kodoPrimary shrink-0">+${lesson.xp} XP · ${exCount} ej.</span>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 font-semibold mt-1.5 leading-relaxed">
+                                ${exTopics.join(' · ')}
+                            </p>
+                        </li>
+                    `;
+                }).join('');
+
+                return `
+                    <details class="group rounded-2xl border-2 border-kodoBorder dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden" ${uIdx === 0 ? 'open' : ''}>
+                        <summary class="cursor-pointer list-none px-4 py-3.5 flex items-center justify-between gap-3 bg-[#F2EFE9]/70 dark:bg-slate-900/50 hover:bg-[#EAE6DC]/70 dark:hover:bg-slate-900 transition">
+                            <div>
+                                <div class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">${escapeHtml(unit.title)}</div>
+                                <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(unit.desc)}</div>
+                            </div>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 border border-kodoBorder dark:border-slate-700 text-slate-600 dark:text-slate-300 shrink-0">
+                                ${(unit.lessons || []).length} lecciones ▾
+                            </span>
+                        </summary>
+                        <ul class="p-3.5 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            ${lessonsListHtml}
+                        </ul>
+                    </details>
+                `;
+            }).join('');
+
+            return `
+                <div class="w-full max-w-2xl mx-auto bg-white dark:bg-slate-800 border-2 border-kodoBorder dark:border-slate-700 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col gap-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-kodoBorder dark:border-slate-700 pb-4">
+                        <div>
+                            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-kodoPrimary mb-1.5">
+                                Antes de empezar · Guía completa de ${escapeHtml(lang.name)}
+                            </span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                                ${lang.icon} ¿Qué aprenderás en este curso?
+                            </h2>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 mt-1">
+                                Este camino reúne <strong>${units.length} unidades</strong>, <strong>${totalLessons} lecciones</strong> y <strong>${totalExercises} ejercicios prácticos</strong> para llevarte paso a paso hasta programar por tu cuenta.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Cómo funcionan las Unidades y Lecciones -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                        <div class="rounded-2xl bg-kodoBg dark:bg-slate-900/60 border border-kodoBorder dark:border-slate-700 p-3.5">
+                            <div class="font-extrabold text-kodoPrimary mb-1">🧱 En cada Unidad</div>
+                            <p class="text-slate-600 dark:text-slate-300 font-semibold leading-relaxed">
+                                Agrupamos un bloque temático progresivo (desde fundamentos hasta conceptos avanzados y proyectos) con 4 lecciones enfocadas.
+                            </p>
+                        </div>
+                        <div class="rounded-2xl bg-kodoBg dark:bg-slate-900/60 border border-kodoBorder dark:border-slate-700 p-3.5">
+                            <div class="font-extrabold text-kodoTeal mb-1">📘 En cada Lección</div>
+                            <p class="text-slate-600 dark:text-slate-300 font-semibold leading-relaxed">
+                                Practicas un tema concreto con explicaciones inmediatas al responder, ganas XP al completar y desbloqueas el siguiente nodo en la ruta.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Tipos de Ejercicios -->
+                    <div>
+                        <h3 class="font-extrabold text-sm sm:text-base mb-2.5 text-slate-800 dark:text-slate-100">
+                            ✍️ Tipos de ejercicios que resolverás antes de avanzar
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${exerciseGuides.map(g => `
+                                <div class="rounded-2xl border border-kodoBorder dark:border-slate-700 bg-kodoBg/60 dark:bg-slate-900/40 p-3">
+                                    <div class="font-extrabold text-xs uppercase tracking-wide text-kodoCoral">${g.badge}</div>
+                                    <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${g.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Desglose completo de Unidades, Lecciones y Ejercicios -->
+                    <div class="flex flex-col gap-2.5">
+                        <h3 class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-slate-100">
+                            🗂️ Temario detallado por unidad, lección y ejercicio
+                        </h3>
+                        ${unitsDetailHtml}
+                    </div>
+                </div>
+            `;
+        }
+
         function renderPath() {
             const container = document.getElementById('view-path');
             container.innerHTML = '';
             const units = CURRICULUM[state.currentLang];
             const completed = state.progress[state.currentLang].completed;
             const allLessons = getAllLessons(state.currentLang);
+
+            container.insertAdjacentHTML('beforeend', buildCourseOverviewHtml(state.currentLang, units));
 
             let currentGlobalIdx = allLessons.findIndex(l => !completed.includes(l.id));
             if (currentGlobalIdx === -1) currentGlobalIdx = allLessons.length;
